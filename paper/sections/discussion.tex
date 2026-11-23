@@ -40,6 +40,8 @@ lower bound: we counted any error-like token in a reply as a report.
 
 \paragraph{Startup failure and what a registry could do about it}
 Being published does not mean it runs, and the registry carries no signal for it.
+The checks it added at publish time in November 2026 look for packages that match
+malware records, not for servers that fail to start~\cite{registryosv}.
 Pimentel et al. report the same for notebooks~\cite{notebookreproducibility}, as do
 Ibrahim et al. for images that share a name on Docker Hub~\cite{dockerhubimages}. The
 registry should attempt a handshake at publish time and show the outcome: flag it,
@@ -66,15 +68,19 @@ work.
 
 \paragraph{A moving specification}
 The lifecycle we measure is being retired. Revision 2026-07-28 drops the
-initialization handshake and negotiates a version on every request instead, with an
-optional \texttt{server/discover} call for clients that want to ask up
-front~\cite{mcpversioning}. Our population sits well behind that boundary:
+initialization handshake and negotiates a version on every request instead, with a
+\texttt{server/discover} call that servers must implement and clients may
+skip~\cite{mcpversioning}. Our handshake rate therefore describes the 2025 lifecycle.
+The checks that follow the handshake do not depend on it: the revision's tools page
+keeps the unknown-tool example and the requirement that servers validate all tool
+inputs unchanged~\cite{mcpspec2026}. Our population sits well behind that boundary:
 \PctVerOffered{} of responders settled on 2025-06-18, and \NVerDowngraded{} answered
 with something older still.
 
 The revision did not wait for authors to adopt it. The official Python SDK released
 2.0.0 on the same day, implementing the new revision and renaming a class many servers
-import~\cite{pysdk200}, and that release is the one the September re-run found in the
+import~\cite{pysdk200}. Its maintainers have since frozen 1.x at the 2025-11-25
+revision~\cite{pysdk3309}, and that release is the one the September re-run found in the
 output of the servers it lost (Section~\ref{sec:rerun-top}). For a server that
 declared the SDK as a range, the new revision arrived as a dependency update its
 author never chose, and for most of those servers it arrived as a failure to start.
@@ -84,8 +90,11 @@ that transition, and the July census is the baseline against which it can be
 compared.
 
 \paragraph{Recommendations}
-The specification should accept SEP-2145, state it with an RFC-2119 keyword instead
-of an example, and add the unknown-tool case to the conformance suite so that it is
+The specification should accept SEP-2145. By its own client guidance a tool execution
+error \textsf{SHOULD} reach the model and a protocol error only
+\textsf{MAY}~\cite{mcpspec2026}, and agents act far more reliably on a failure they
+are shown than on one they are not~\cite{loudquiet}. It should state the rule with an
+RFC-2119 keyword instead of an example, and add the unknown-tool case to the conformance suite so that it is
 tested.
 
 SDK authors should validate \texttt{tools/call} arguments against the declared

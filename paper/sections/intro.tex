@@ -2,13 +2,15 @@ Large language model agents act through external tools, and the Model Context
 Protocol (MCP) is the dominant standard for connecting them. In under two years MCP
 went from one vendor's proposal to an ecosystem whose public registries list tens of
 thousands of servers. One of them, the
-official registry, contains \Nframe{} unique servers at the time of our study.
+official registry, contained \Nframe{} unique servers at our snapshot of 19 July
+2026 and more than 69,000 active entries by 23 November 2026.
 When a server fails to start, accepts ill-typed arguments or returns a malformed
 result, the agent calling it can act on wrong output without knowing it. Every agent
 built on MCP inherits the reliability of this server layer.
 
 Most published empirical studies of the MCP ecosystem examine servers
-\emph{without running them}, and those that do run them look for vulnerabilities. Existing work scans source code and metadata for health and
+\emph{without running them}, and those that do run them look for vulnerabilities or
+stop once the server answers the handshake. Existing work scans source code and metadata for health and
 maintainability, crawls registries to characterize scale and supply-chain
 structure, or mines GitHub issues to build fault taxonomies. None of it answers a simpler
 question: \emph{if you install these servers and speak the protocol to them, do they
@@ -73,7 +75,8 @@ We organize the study around five research questions:
 This paper makes five contributions:
 \begin{itemize}
   \item \textbf{A protocol-level conformance measurement of the MCP ecosystem by
-    execution} (C1): prior ecosystem studies read code and metadata. We install every
+    execution} (C1): prior ecosystem studies read code and metadata, or run servers to
+    find vulnerabilities or to check that they start. We install every
     eligible server in the registry, speak the protocol to it, and test how it
     responds to inputs.
   \item \textbf{A taxonomy} (C2) of why installable servers fail to start, and of

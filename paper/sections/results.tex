@@ -24,11 +24,21 @@ the npm servers in our census. That study argues that curated frames select for
 servers that work, and reports 66.7\% for a hand-curated frame under its own
 instrument, which is close to our figure. Our frame is not curated: it is every
 eligible server in the snapshot, with no popularity filter and no repair of a server
-that fails to start. The difference we can name is the snapshot. Theirs is drawn from
-a registry of 24,135 servers against the \Nframe{} in ours, and a registry that grew
-from 3,510 to 18,966 servers in 88.6 days~\cite{registrydrift} is mostly newer
-entries by the later date. Whether a newer cohort starts less often is a question a
-single snapshot cannot settle.
+that fails to start. Part of the gap, about eight of its seventeen points, comes from
+the frames' different denominators. Their frame keeps servers that need credentials, and 13.3\% of their draw
+stopped there. Ours excludes, by construction, any server that declares a required
+setting without a default (Section~\ref{sec:frame}). Removing credential-gated and
+unavailable packages from their count gives 195 of 345, or 56.5\%. The rest of the
+difference has candidate causes that one comparison cannot separate. They probe each
+draw exactly once through \texttt{npx}, with no retry. Their snapshot (22 August 2026,
+24,135 servers) is five weeks later than ours, and a registry that grew from 3,510 to
+18,966 servers in 88.6 days~\cite{registrydrift} is mostly newer entries by the later
+date. A weekly practitioner probe of the same registry, which handshakes 300 npm and 150
+PyPI entries and lists their tools, reports 73\% working on npm and 49\% on
+PyPI~\cite{mcpverified}, the same order as our \NpmRateCorr{} and \PypiRateCorr{}. Measured three independent ways,
+between a quarter and a half of published servers do not start. Our contribution is not
+that rate. It is what the servers that do start do with the inputs in the
+subsections that follow.
 
 \begin{figure}[t]
   \centering

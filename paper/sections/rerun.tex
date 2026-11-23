@@ -50,6 +50,17 @@ Restricting attention to the servers this could affect, \NPySDKWas{} PyPI server
 attributed to a Python MCP SDK completed a handshake in July and \NPySDKNow{} do now.
 \PySDKLostCI{} of them stopped working, and no author changed anything.
 
+An independent sample shows the same effect over a different denominator. On
+11 September 2026 a practitioner installed 175 PyPI servers from the same registry at
+their listed versions, and 52 of them (29.7\%) failed at import on the renamed
+module~\cite{pysdk3309}. That denominator is every installed PyPI server, not only
+those built on the SDK that had worked. The SDK's maintainers declined to add
+compatibility code. Closing the request on 1 October 2026, they described 1.x as
+feature-frozen at the 2025-11-25 specification and advised package authors to depend
+on \texttt{mcp\textgreater{}=2,\textless{}3}~\cite{pysdk3309}. The official TypeScript
+SDK did not break servers in place in the same way: it shipped its 2.0 under new package
+names, so servers that depend on the original package still resolve 1.x.
+
 A census of the same registry's version history reports drift of another
 kind: servers that change what they advertise from one version to the
 next~\cite{mcpsilentdrift}. What we observe needs no new version at all. Each

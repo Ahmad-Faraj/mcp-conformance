@@ -9,13 +9,16 @@ specification is versioned by date, and servers may negotiate down to a version 
 support.
 
 \subsection{Static studies of the MCP ecosystem}
-The ecosystem has been studied at scale but rarely by running it, and the
-peer-reviewed studies of it are static. One analyzes source and metadata for roughly
+The ecosystem has been studied at scale, mostly without running it. One analyzes source and metadata for roughly
 1,900 GitHub-sourced servers with static scanners and code-smell
 detectors~\cite{mcpfirstglance}. Another surveys the protocol's ecosystem and its
 security threats~\cite{mcplandscape}. A third examines 67,057 servers across six
 registries and finds registry weaknesses that allow a server's identity to be
-hijacked, again by static analysis~\cite{mcpfirstlooksecurity}. Ours differs on both axes: the
+hijacked, again by static analysis~\cite{mcpfirstlooksecurity}. MCPacific maps
+124,267 unique servers and their tools across marketplaces from listing
+data~\cite{mcpacific}, and a study of destructive-tool approval samples 1,000
+repositories from the official registry and reads their source~\cite{neitherconfirms}.
+Ours differs on both axes: the
 population comes from the official registry a client resolves against, and every
 server is executed.
 
@@ -42,12 +45,22 @@ repositories~\cite{viper}. A security-invariants benchmark avoids live third-par
 execution altogether in favor of fixtures and a 40-repository metadata
 sample~\cite{securityinvariants}. Malicious-server detection, authentication studies
 and dynamic assessment of internet-facing endpoints all keep to security
-questions~\cite{maliciousmcp,remoteauth,exposedbydesign}.
+questions~\cite{maliciousmcp,remoteauth,exposedbydesign}. MCP-FSD screens 21,097
+servers from nine registries for filesystem access beyond each tool's declared
+contract and confirms 150 vulnerable instances by paired dynamic
+execution~\cite{mcpfsd}. The assessment of internet-facing endpoints comes closest to
+one of our checks. It sends malformed JSON-RPC messages to hosted HTTP servers and
+flags those that leak internals or accept the messages without error, 83 servers
+across two categories~\cite{exposedbydesign}. That check asks whether a malformed
+message exposes something. Ours asks whether a local stdio session survives a frame it
+cannot parse and still answers the next request.
 
-MCPZoo assembles 64,611 unique servers, of
-which more than 37,288 support dynamic analysis, and uses them to show that existing
-security scanners are unreliable, with fewer than half of sampled alerts holding up
-under manual validation~\cite{mcpzoo}. That corpus differs from ours in two ways. First, MCPZoo is built by \emph{repairing}
+The MCPZoo dataset collects 56,053 distinct servers from public markets, of which
+16,356 were deployed and verified runnable~\cite{mcpzoodataset}. Building on it, Chen
+et al.\ assemble 64,611 unique servers, of which more than 37,288 support dynamic
+analysis, and use them to show that existing security scanners are unreliable, with
+fewer than half of sampled alerts holding up under manual validation~\cite{mcpzoo}.
+That corpus differs from ours in two ways. First, it is built by \emph{repairing}
 servers: a multi-agent framework infers environments and iteratively fixes deployment
 and runtime defects until in-the-wild repositories become running services. That
 construction is the right choice for studying what a server does once it runs, and it
@@ -62,18 +75,25 @@ specification says. Concurrently with our work, Afsar draws a seeded random samp
 credentials (13.3\%), and the 195 that run show no fatal schema violations across
 2,766 tools~\cite{randomdraw2026}. That study samples one package ecosystem and checks
 declared structure. We census both npm and PyPI and test behavior, calling tools
-with inputs the server should reject.
+with inputs the server should reject. Section~\ref{sec:results} compares the two
+handshake rates.
 
 \subsection{The specification's own error-handling debate}
 The categorization this paper measures is under active revision. SEP-1303, accepted
 and reflected in the current specification, moved tool input validation errors out of
 protocol errors and into tool execution errors, reasoning that a language model can
 self-correct only from an error that reaches its context~\cite{sep1303}. SEP-2145,
-still open, extends the same treatment to tool resolution failures
+open and in review as of 23 November 2026, extends the same treatment to tool resolution failures
 including unknown tools. Its stated purpose is alignment with what the Python and
-TypeScript SDKs already do~\cite{sep2145}. We take no position on which mechanism is
-correct. We measure what fraction of the deployed ecosystem the proposed alignment
-already describes. Concurrent with this work, a practitioner census posted to the same
+TypeScript SDKs already do~\cite{sep2145}. We measure what fraction of the deployed
+ecosystem the proposed alignment already describes, and the discussion argues from that
+measurement for accepting it. Two recent experiments bear on the premise both proposals
+share, that a model recovers from an error it can see. Across 1,920 fault-injection
+trials, agents treated a failure as a problem in 91.3\% of trials when the tool
+returned an explicit error and in 58.8\% when it returned a plausible wrong
+value~\cite{loudquiet}. Where and how an error reaches the model also changes whether it
+recovers, by 10 to 14 points on one benchmark~\cite{sameerror}. Neither experiment
+compares MCP's two error channels directly. Concurrent with this work, a practitioner census posted to the same
 proposal probed roughly 10,500 \emph{remote} registry endpoints and harvested their
 tool lists. It reports that \(88.8\%\) of mutating tools declare no output schema, and
 argues that the proposal's output-validation clause is inert for most of the write
@@ -84,8 +104,20 @@ cover tool resolution and input enforcement.
 
 \subsection{Conformance tooling and the gap we fill}
 The protocol maintainers ship a conformance suite for client and server
-implementations, aimed at SDK authors running it in continuous integration. To our
-knowledge it has not been used to measure the deployed ecosystem. As far as we know,
-ours is the first reproducible conformance measurement of this ecosystem
-that installs and executes the published servers and tests their behavior against
-adversarial inputs with an open harness and dataset.
+implementations, aimed at SDK authors running it in continuous integration. Its server
+mode connects to an HTTP URL, and a request for stdio support has been open since
+April 2026~\cite{conformance258}. None of its server scenarios sends an unknown tool
+name or an argument the tool's schema rejects. We have proposed a scenario for the
+second case, open at the time of writing~\cite{conformance589}. To our knowledge the
+suite has not been used to measure the deployed ecosystem.
+
+Other work tests the SDKs themselves. MCPGuard checks the official SDKs against the
+specification and confirms 13 conformance gaps in the Python SDK 1.26.0 and 19 in the
+TypeScript SDK 1.29.0, which it shows can carry over to servers built on
+them~\cite{mcpguard}. A study of the specification's optional clauses finds SDK
+implementations that leave room for misuse~\cite{clausecompliance}. Both place the
+problem in the libraries, and our attribution of server behavior to SDKs measures how
+far it reaches across deployed servers. As far as we know, ours is the first
+reproducible conformance measurement of the deployed ecosystem that installs and
+executes the published servers and tests how they answer the error cases the protocol
+defines, with an open harness and dataset.
