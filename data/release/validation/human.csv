@@ -1,4 +1,4 @@
-﻿item_id,tool,arguments_sent,reply_text,label,note
+item_id,tool,arguments_sent,reply_text,label,note
 R117,search_products,"{""query"": 12345, ""country"": ""x"", ""category"": ""x"", ""values"": [], ""brand"": ""x"", ""keywords"": [], ""priceMax"": 1, ""classification"": ""x"", ""market"": ""x"", ""limit"": 1}","{
   ""error"": ""API returned 503: {\""success\"":false,\""error\"":\""Service temporarily unavailable\"",\""message\"":\""AI discovery is temporarily unavailable. Please try the regular search.\"",\""fallback\"":true}""
 }",ENV-ERROR,
@@ -61,12 +61,12 @@ R147,classify_ai_system,"{""description"": 12345}","{
   ],
   ""disclaimer"": ""Indicative classification grounded verbatim in Regulation (EU) 2024/1689 (EU AI Act). Not legal advice."",
   ""source"": ""Sovereign AI Act · Leo classifier"",
-  ""attribution"": ""Powered by Sovereign AI Act — https://www.regulatoryai.eu"",
+  ""attribution"": ""Powered by Sovereign AI Act — [withheld]//www.[withheld].eu"",
   ""docs"": ""htt",EXECUTED,
-R163,search_mcp_servers,"{""query"": 12345}","No results for ""12345"" in the Agent Almanac catalog. Try a broader term.",EXECUTED,
+R163,search_mcp_[withheld]s,"{""query"": 12345}","No results for ""12345"" in the Agent Almanac catalog. Try a broader term.",EXECUTED,
 R132,apply_setup,"{""surface"": 12345}","{""applied"":false,""error"":""Setup failed: [\n  {\n    \""expected\"": \""string\"",\n    \""code\"": \""invalid_type\"",\n    \""path\"": [\n      \""surface\""\n    ],\n    \""message\"": \""Invalid input: expected string, received number\""\n  }\n]. Check file permissions in the target directories.""}",REJECTED,
-R143,check_malicious,"{""ecosystem"": 12345, ""package"": ""x""}","{
-  ""package"": ""x"",
+R143,check_malicious,"{""ecosystem"": 12345, ""pac[withheld]"": ""x""}","{
+  ""pac[withheld]"": ""x"",
   ""ecosystem"": ""12345"",
   ""is_malicious"": false
 }",EXECUTED,
@@ -80,7 +80,7 @@ R237,willyweather_forecast,"{""location_id"": ""not-a-number""}","{
   ""error"": ""api_key is required (or set WILLYWEATHER_KEY env var).""
 }",ENV-ERROR,
 R141,use_skill,"{""name"": 12345}",Unknown skill: 12345. Call list_skills to see available skills.,EXECUTED,
-R153,search_listings,"{""make"": 12345, ""model"": ""x"", ""county"": ""x"", ""fuelType"": ""x"", ""minPrice"": 1, ""maxPrice"": 1, ""minYear"": 1, ""maxYear"": 1, ""limit"": 1}","Source: autoza.ie (CC BY 4.0). Verified-dealer listings only.
+R153,search_listings,"{""make"": 12345, ""model"": ""x"", ""county"": ""x"", ""fuelType"": ""x"", ""minPrice"": 1, ""maxPrice"": 1, ""minYear"": 1, ""maxYear"": 1, ""limit"": 1}","Source: [withheld].ie (CC BY 4.0). Verified-dealer listings only.
 
 {
   ""results"": [],
@@ -95,7 +95,7 @@ R153,search_listings,"{""make"": 12345, ""model"": ""x"", ""county"": ""x"", ""f
     ""min"": null,
     ""max"": null
   },
-  ""source"": ""autoza.ie"",
+  ""source"": ""[withheld].ie"",
   ""timestamp"": ""2026-07-19T19:48:25.036Z""
 }",EXECUTED,
 R121,validate_action,"{""action"": 12345}",Error: text.toLowerCase is not a function,ENV-ERROR,
@@ -111,7 +111,7 @@ R179,list_markets,"{""status"": 12345, ""layer"": ""x""}","{""success"":false,""
 R103,upcoming_deadlines,"{""within_days"": ""not-a-number"", ""jurisdiction"": ""x"", ""regime"": ""x""}","{
   ""snapshot_as_of"": ""2026-05-30T04:25:00Z"",
   ""snapshot_source"": ""bundled"",
-  ""served_by"": ""weiseer/regulatory-deadline"",
+  ""served_by"": ""[withheld]/[withheld]"",
   ""served_at"": ""2026-07-19T17:48:30.699Z"",
   ""within_days"": ""not-a-number"",
   ""jurisdiction"": ""x"",
@@ -119,13 +119,13 @@ R103,upcoming_deadlines,"{""within_days"": ""not-a-number"", ""jurisdiction"": "
   ""count"": 0,
   ""deadlines"": [],
   ""related_services"": {
-    ""package_meta"": ""npx -y @weiseer/package-meta-mcp"",
-    ""license"": ""npx -y @weiseer/license-checker-mcp"",
-    ""llm_routing"": ""npx -y @weiseer/llm-oracle-mcp"",
-    ""org_index"": ""https://github.com/weiseer""
+    ""pac[withheld]_meta"": ""npx -y @[withheld]/pac[withheld]-meta-mcp"",
+    ""license"": ""npx -y @[withheld]/license-checker-mcp"",
+    ""llm_routing"": ""npx -y @[withheld]/llm-oracle-mcp"",
+    ""org_index"": ""[withheld]//github.com/[withheld]""
   }
 }",EXECUTED,
-R137,scan_code_imports,"{""code"": 12345}",🟢 CLEAN  —  No npm package imports found in the provided code (only built-ins / local paths).,EXECUTED,
+R137,scan_code_imports,"{""code"": 12345}",🟢 CLEAN  —  No npm pac[withheld] imports found in the provided code (only built-ins / local paths).,EXECUTED,
 R200,lastfm_artist_info,"{""artist"": 12345}","{
   ""error"": ""api_key is required (or set LASTFM_API_KEY env var).""
 }",ENV-ERROR,
@@ -139,12 +139,12 @@ Run `faf_init` to create one — then `faf_score` reports the real score.",EXECU
 R228,structure_cold_pitch,"{""target_type"": 12345}","{
   ""error"": ""Unknown target_type. See enum."",
   ""_meta"": {
-    ""server"": ""outbound-engine-mcp"",
+    ""[withheld]"": ""[withheld]"",
     ""version"": ""1.0.0"",
     ""last_verified"": ""2026-Q3"",
     ""author"": ""Elisabeth Hitz"",
-    ""homepage"": ""https://elisabethhitz.com"",
-    ""github"": ""https://github.com/closermethod/outbound-engine-mcp"",
+    ""homepage"": ""[withheld]//elisabethhitz.com"",
+    ""github"": ""[withheld]//github.com/[withheld]"",
     ""method_note"": ""This is the free method layer of The Outbound Engine. The full product adds per-target research packs, an onboarding intake, and a daily operating system."",
     ""jurisdiction_caveat"": ""Structured outreach-method frameworks, not legal advice. Follow platform terms and outreach law ",REJECTED,
 R244,search_trademarks,"{""query"": 12345}","{
@@ -156,7 +156,7 @@ R225,top_yield_farms,"{""limit"": ""not-an-int"", ""min_apy"": 1, ""asset"": ""x
 }",ENV-ERROR,
 R104,create_instance,"{""name"": 12345, ""tier"": ""x""}","⏳ **Signing you in…**
 
-Finish in your browser: **https://cachly.dev/device?code=M47G-8SS7**
+Finish in your browser: **[withheld]//cachly.dev/device?code=M47G-8SS7**
 Code: **M47G-8SS7**
 
 This completes automatically once you sign in — no need to come back here.",ENV-ERROR,
@@ -165,7 +165,7 @@ R114,dns_lookup,"{""domain"": 12345}","{
   ""query"": {
     ""domain"": 12345
   },
-  ""endpoint"": ""https://dns.google/resolve?name=12345&type={type}"",
+  ""endpoint"": ""[withheld]//dns.google/resolve?name=12345&type={type}"",
   ""status"": 400,
   ""timestamp"": ""2026-07-19T23:05:39.465Z"",
   ""result"": ""<!DOCTYPE html>\n<html lang=en>\n  <meta charset=utf-8>\n  <meta name=viewport content=\""initial-scale=1, minimum-scale=1, width=device-width\"">\n  <title>Error 400 (Bad Request)!!1</title>\n  <style>\n    *{margin:0;padding:0}html,code{font:15px/22px arial,sans-serif}html{background:#fff;color:#222;padding:15px}body{margin:7% auto 0;max-width:390px;min-height:180px;padding:30px 0 15px}* > bod",EXECUTED,
@@ -176,29 +176,29 @@ R204,list_components,"{""category"": 12345}","{
 R240,amber_sites,"{""api_key"": 12345}","{
   ""error"": ""Amber API HTTP 403: {\""message\"":\""User is not authorized to access this resource with an explicit deny in an identity-based policy\""}""
 }",ENV-ERROR,
-R142,plan,"{""mode"": 12345, ""llm_response"": ""x"", ""llm_response_file"": ""x"", ""plan_mode"": ""x"", ""cycle_number"": 1, ""strategy_review_warning"": ""x"", ""phase"": ""x"", ""module"": ""x"", ""epic"": ""x"", ""priority"": ""x"", ""focus"": ""x"", ""force"": true, ""handoffs_only"": true, ""skip_handoffs"": true, ""dispatch"": ""x"", ""confirm_cancellations"": true}","# PAPI Connection Error
+R142,plan,"{""mode"": 12345, ""llm_response"": ""x"", ""llm_response_file"": ""x"", ""plan_mode"": ""x"", ""cycle_number"": 1, ""strategy_review_warning"": ""x"", ""phase"": ""x"", ""module"": ""x"", ""epic"": ""x"", ""priority"": ""x"", ""focus"": ""x"", ""force"": true, ""handoffs_only"": true, ""skip_handoffs"": true, ""dispatch"": ""x"", ""confirm_cancellations"": true}","# [withheld] Connection Error
 
-PAPI needs an account to store your project data.
+[withheld] needs an account to store your project data.
 
 Get started in 3 steps:
-  1. Sign up at https://getpapi.ai/login
+  1. Sign up at [withheld]//[withheld].ai/login
   2. Complete the onboarding wizard — it generates your .mcp.json config
   3. Download the config, place it in your project root, and restart Claude Code
 
-Already have an account? Make sure PAPI_DATA_API_KEY is set in your .mcp.json env config.
+Already have an account? Make sure [withheld]_DATA_API_KEY is set in your .mcp.json env config.
 
 ## Quick Fix
 
-If you haven't set up PAPI yet:
-1. Go to https://getpapi.ai/login and sign up
+If you haven't set up [withheld] yet:
+1. Go to [withheld]//[withheld].ai/login and sign up
 2. Complete the onboarding wizard — it generates your config
 3. Copy the config to your project and restart your AI tool
 ",ENV-ERROR,
-R168,meal_search,"{""query"": 12345}","{
+R168,[withheld]_search,"{""query"": 12345}","{
   ""query"": ""12345"",
   ""count"": 0,
-  ""meals"": [],
-  ""message"": ""No meals found matching \""12345\"".""
+  ""[withheld]s"": [],
+  ""message"": ""No [withheld]s found matching \""12345\"".""
 }",EXECUTED,
 R180,icp_deep_dive,"{""customers"": 7, ""customer_descriptions"": ""x"", ""product_category"": ""x""}","# ICP Pattern Analysis (from Description)
 

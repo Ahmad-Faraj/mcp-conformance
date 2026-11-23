@@ -26,12 +26,13 @@ launch without provisioning secrets, which limits what mass execution can do to
 third-party systems and keeps the population reproducible.
 
 Applied in order, the criteria remove \NFunnelInactive{} entries whose registry status
-is not active and \NFunnelRemote{} that declare no package, being reachable only as a
+is not active and \NFunnelRemote{} that declare no package, nearly all of them reachable only as a
 hosted endpoint. They then remove \NFunnelNoStdio{} whose packages use another
 transport and \NFunnelOtherReg{} whose stdio packages are published outside npm and
 PyPI (OCI images, NuGet, MCP bundles). Last, \NFunnelEnv{} require an environment
 variable with no default and \NFunnelArg{} a launch argument with no default. \NFunnelEligible{}
-servers remain. The frame is the denominator for every rate, and we launch all of it,
+servers remain. Every rate is computed over this frame or a stated subset of it, and we launch all of
+it,
 which makes the measurement a census of the eligible population rather than a sample.
 
 We validated the filter in two ways. A second implementation, written from the four
@@ -41,7 +42,7 @@ exclusion class and from the eligible set, with the fields each decision rests o
 read against the registry record, and each decision follows from its fields. The
 script and the sample are released.
 
-\subsection{Conformance harness}
+\subsection{Conformance harness}\label{sec:harness}
 The harness, \texttt{mcpprobe}, is a minimal, hand-written JSON-RPC
 client speaking line-delimited messages over the server's stdio. We do not
 use an official SDK client. To observe raw behavior, including responses to
@@ -53,8 +54,10 @@ supports the offered version must answer with it, and \NVerOffered{} of
 \Nresponders{} responders did. The rest negotiated three other revisions:
 \NVerDowngraded{} settled on an older one, the oldest dating to 2024-11-05, and
 \NVerAhead{} answered with a revision newer than the one offered, which the
-lifecycle does not permit. Our checks encode requirements that every one of these
-revisions states in the same terms, so no verdict depends on the negotiated version.
+lifecycle does not permit. Our checks encode requirements that every one of these revisions states. Where a
+revision moved a categorization, as 2025-11-25 moved input validation errors from
+protocol errors to tool execution errors~\cite{sep1303}, the check accepts either
+channel, so no verdict depends on the negotiated version.
 A requirement that moved between revisions would need a version-dependent rule, and
 we add none.
 
@@ -88,10 +91,13 @@ where an analogue exists:
     type binds whether or not the property is required. The spec is
     ambiguous here, since it lists ``Invalid arguments'' under Protocol Errors
     but ``Invalid input data'' under Tool Execution Errors. We count \emph{either} a
-    protocol error \emph{or} an \texttt{isError} result as acceptable, and flag only
-    a plain success response (the tool ran on ill-typed input) as a defect.
-  \item \textbf{malformed-json}: after receiving a syntactically invalid frame, the
-    server must not crash or hang, and a subsequent \texttt{ping} must still succeed.
+    protocol error \emph{or} an \texttt{isError} result as acceptable, and flag only a plain success response (the tool ran on ill-typed input) as a
+    defect. The July probe also graded a request that timed out as a failure and, when
+    a schema declared no required list, filled every other property with a placeholder;
+    the September harness grades a timeout as no reply and fills only declared-required
+    properties.
+  \item \textbf{malformed-json}: after receiving a syntactically invalid frame and a one-second pause, the server
+    must not crash or hang, and a subsequent \texttt{ping} must still succeed.
   \item \textbf{stdout-purity}: under the stdio transport, the server must emit only
     protocol messages on stdout, and any non-JSON line is a channel-corruption defect.
 \end{itemize}
@@ -108,7 +114,7 @@ category. Its prevalence is a result in its own right.
 
 \subsection{Sandbox}
 Each server runs in a fresh container (\texttt{node:22-slim} for npm, an \texttt{astral-sh/uv} image for
-PyPI) with a memory cap, a single CPU, a PID limit, \texttt{no-new-privileges}, all
+PyPI) with a 768\,MB memory cap, a single CPU, a limit of 256 processes, \texttt{no-new-privileges}, all
 Linux capabilities dropped, and no host filesystem mounts. The harness supports two
 probe conditions. In the \textbf{two-phase}
 condition, an online install pass populates the cache and the conformance probe then
@@ -126,16 +132,19 @@ in one ephemeral \texttt{-{}-rm} container per server, with nothing cached betwe
 servers, which keeps disk usage bounded across the full ecosystem. The recorded
 launch command of every run confirms that no volume was mounted. We did not run a
 controlled comparison of the two conditions. In development runs on smaller subsets
-we saw the same error-as-result prevalence and the same silent type non-enforcement
+we saw the same error-as-result prevalence and the same type non-enforcement
 among responding servers under both. Handshake yields from those runs are not
 comparable, because the subsets differed.
 
 Two groups of runs ended for reasons outside the server's control. \NKilled{}
 probes (\NKilledPct{}) were killed with exit 137 by either the memory cap or an
 automated guard that reclaims host disk space, and the census does not record which.
-Another \NHarnessError{} (\NHarnessErrorPct{}) aborted on a harness-side error before
-any check ran. Only one of these \NInterrupted{} runs had completed a handshake
-first, and the rest can only lower the reported yield.
+Another \NHarnessError{} (\NHarnessErrorPct{}) aborted on a harness-side error and left
+no verdict: a broken pipe or, for \NHarnessUnion{}, a schema property typed as a union,
+which the July probe could not parse. The probe reaches that code only after the
+handshake and the tool listing, so those \NHarnessUnion{} servers did start; we exclude
+them with every other harness error. Of the \NKilled{} killed runs, only one had
+completed a handshake first.
 
 \subsection{SDK-level confirmation}
 \label{sec:sdk-probe}
@@ -153,9 +162,9 @@ are released with the harness.
 
 \subsection{Funnel accounting}
 RQ1 asks whether a server runs, and we count every stage:
-declared $\rightarrow$ eligible (self-contained stdio npm/PyPI) $\rightarrow$
-container started $\rightarrow$ process launched
-$\rightarrow$ handshake completed $\rightarrow$ probed. Servers that never complete a
+declared $\rightarrow$ eligible (self-contained stdio npm/PyPI) $\rightarrow$ handshake completed
+$\rightarrow$ probed. The census does not record container start and process launch as
+separate stages. Servers that never complete a
 handshake are classified into startup-failure categories
 (Section~\ref{sec:results}) from their exit code and stderr, which accounts for the
 lost yield.
@@ -164,10 +173,12 @@ excluded from the graded population, because they measure our instrument.
 
 \subsection{Use of generative AI}\label{sec:genai}
 Claude (Anthropic), used as Claude Opus 5 and Claude Opus 5.5, wrote the harness, the
-analysis scripts and the test suite, and drafted the text under direction and review
-by \theauthor{}. Its output enters the results only through code: every reported
-number is produced by released scripts from released data and checked on a clean
-machine at every change, so no number rests on a model's statement. The
+analysis scripts and the test suite, ran the census and the analyses, assisted the
+literature search, and drafted the text under direction and review by \theauthor{}.
+A language model also labeled the items of the rating pass (released as
+\texttt{llm\_labels.csv}); those labels were shown to the human rater only in the
+discarded training pass (Section~\ref{sec:threats}) and enter no reported number. Its output enters the results only through code: every reported number is produced by released scripts and, except the rating-pass
+statistics, from released data, and is checked on a clean machine at every change, so no number rests on a model's statement. The
 interpretive claims in the Discussion were written from answers supplied by
 \theauthor{}. References and the claims attributed to them were checked against
 their sources.

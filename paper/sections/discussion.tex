@@ -16,11 +16,12 @@ Python SDKs and the third-party wrappers built on them all default to
 authors. It measures SDK adoption. The practical consequence is that the lever is a
 small number of libraries, and a change there reaches thousands of servers at once,
 in either direction. Section~\ref{sec:rerun-top} shows the other direction: one breaking
-release of the Python SDK stopped \PySDKLostRate{} of the servers built on it, none of
+release of the Python SDK stopped \PySDKTwoRate{} of the servers built on it, none of
 whose authors changed anything.
 The limit of that lever is visible here too: the unknown-tool fix recorded on the
-TypeScript SDK's tracker in March 2026 did not move the rate, and the error still
-arrives inside a successful response.
+TypeScript SDK's tracker in March 2026 went only into its 2.0 packages, which servers
+on the 1.x dependency never receive, so the error still arrives inside a successful
+response.
 
 \paragraph{Silent execution is a different kind of finding}
 The unknown-tool case is a disagreement about the error channel, and the client is
@@ -35,33 +36,37 @@ this cannot be framed as the specification lagging practice. \SilentExecTS{} of 
 The client can no longer tell the result apart from a correct one. There is no error
 code, no \texttt{isError} flag, nothing to branch on. An empty feed, returned for top
 stories with a limit of \texttt{"not-a-number"}, is indistinguishable from a day with
-no stories, so there is no retry, no argument repair, and no warning to the user. \NSilentExec{} is a
-lower bound: we counted any error-like token in a reply as a report.
+no stories, so there is no retry, no argument repair, and no warning to the user. \NSilentExec{} is the
+conservative figure: we counted any error-like token in a reply as a report, and the
+rating pass puts the corrected count near \NSilentExecCorrected{}.
 
 \paragraph{Startup failure and what a registry could do about it}
 Being published does not mean it runs, and the registry carries no signal for it.
 The checks it added at publish time in November 2026 look for packages that match
 malware records, not for servers that fail to start~\cite{registryosv}.
-Pimentel et al. report the same for notebooks~\cite{notebookreproducibility}, as do
-Ibrahim et al. for images that share a name on Docker Hub~\cite{dockerhubimages}. The
+Pimentel et al. report the same for notebooks~\cite{notebookreproducibility}, and
+Ibrahim et al. find that the descriptions of 78\% of the Docker Hub images they
+studied give users no guidance in choosing among images of the same
+system~\cite{dockerhubimages}. The
 registry should attempt a handshake at publish time and show the outcome: flag it,
 not delist it. It should also record the entry point and the required configuration.
-\NEntrypointBlocked{} PyPI servers could not be launched from registry data alone,
-and \NNeedsConfig{} failed for no reason other than undeclared configuration. We ran
+\NEntrypointSeen{} PyPI servers could not be launched from registry data alone,
+and \NNeedsConfig{} failed with an error naming configuration the registry entry
+never declared. We ran
 this check across \Nprobed{} servers, so it is feasible at registry scale.
 
 \paragraph{What running the servers shows that reading them cannot}
 Studies that analyze MCP servers from source or
 metadata~\cite{mcpfirstglance,mcplandscape} cannot observe any of these failures.
-Observing them needs execution. In line with Ait et al. on Hugging Face Hub~\cite{huggingfacehub}, the registry as a
-data source is also less reliable than it looks. Our own launcher undercounted
+Observing them needs execution. Ait et al. find Hugging Face Hub suitable as a source
+for empirical studies, with aspects a study must account for~\cite{huggingfacehub};
+the MCP registry needs the same care, because its data is less reliable than it looks. Our own launcher undercounted
 runnability until we corrected the entry-point problem and passed the launch arguments
 that registry entries declare: on PyPI, \PypiRateRaw{} uncorrected against
 \PypiRateCorr{} after.
 
 The two package registries separate the two questions. Runnability differs by
-\GapCorr{} percentage points, \NpmRateCorr{} against \PypiRateCorr{}, while conformance
-among the servers that do run does not. Packaging is per-ecosystem. Protocol behavior
+\GapCorr{} percentage points, \NpmRateCorr{} against \PypiRateCorr{}, while the error-reporting default among the servers that do run does not. Packaging is per-ecosystem. Protocol behavior
 is per-SDK. Improving conformance means fixing a few libraries and improving
 runnability means fixing thousands of packages, which are very different amounts of
 work.
@@ -73,9 +78,7 @@ initialization handshake and negotiates a version on every request instead, with
 skip~\cite{mcpversioning}. Our handshake rate therefore describes the 2025 lifecycle.
 The checks that follow the handshake do not depend on it: the revision's tools page
 keeps the unknown-tool example and the requirement that servers validate all tool
-inputs unchanged~\cite{mcpspec2026}. Our population sits well behind that boundary:
-\PctVerOffered{} of responders settled on 2025-06-18, and \NVerDowngraded{} answered
-with something older still.
+inputs unchanged~\cite{mcpspec2026}. 
 
 The revision did not wait for authors to adopt it. The official Python SDK released
 2.0.0 on the same day, implementing the new revision and renaming a class many servers

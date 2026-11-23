@@ -3,7 +3,8 @@ Protocol (MCP) is the dominant standard for connecting them. In under two years 
 went from one vendor's proposal to an ecosystem whose public registries list tens of
 thousands of servers. One of them, the
 official registry, contained \Nframe{} unique servers at our snapshot of 19 July
-2026 and more than 69,000 active entries by 23 November 2026.
+2026 and more than 69,000 active entries by 23 November 2026, by our count of its public
+API.
 When a server fails to start, accepts ill-typed arguments or returns a malformed
 result, the agent calling it can act on wrong output without knowing it. Every agent
 built on MCP inherits the reliability of this server layer.
@@ -12,10 +13,10 @@ Most published empirical studies of the MCP ecosystem examine servers
 \emph{without running them}, and those that do run them look for vulnerabilities or
 stop once the server answers the handshake. Existing work scans source code and metadata for health and
 maintainability, crawls registries to characterize scale and supply-chain
-structure, or mines GitHub issues to build fault taxonomies. None of it answers a simpler
-question: \emph{if you install these servers and speak the protocol to them, do they
-start and do they follow the specification?} The protocol's own
-conformance test suite is built for SDK maintainers to run in continuous integration,
+structure, or mines GitHub issues to build fault taxonomies. None of it answers the second half of a simple question: \emph{if you install these
+servers and speak the protocol to them, do they start, and do they follow the
+specification?} The protocol's own
+conformance test suite is built for maintainers of software development kits (SDKs) to run in continuous integration,
 and we know of no use of it on the deployed ecosystem. It
 exercises the SDKs, and the \Nframe{} servers published on top of them go untested.
 
@@ -37,8 +38,8 @@ install errors to silent exits to hangs. Among servers that do respond,
 tool-execution error (\texttt{isError: true}) instead of the JSON-RPC protocol error
 the specification illustrates. We trace this divergence to the default
 behavior of the official SDKs, which is inherited by the servers built on
-them. An open proposal would reclassify unknown-tool failures to match what the SDKs
-already do~\cite{sep2145}, and our census measures how much of the ecosystem already
+them. An open proposal would reclassify unknown-tool failures to match what those SDK
+releases already do~\cite{sep2145}, and our census measures how much of the ecosystem already
 behaves that way. Separately, \SilentExecRateCl{} of responding servers run a tool on input that
 violates the schema they publish, and return a well-formed result. Asked for the
 top stories on Hacker News with a limit of \texttt{"not-a-number"}, one returned an
@@ -47,10 +48,11 @@ marks it as an error. The specification requires servers to validate all tool in
 answer nothing further, although JSON-RPC 2.0 requires a reply to every request.
 
 We then re-ran the same frame on \SeptDate{}. The servers were launched at the same
-versions with the same commands, and \NLost{} that had answered in July no longer did. Most of the loss has one cause. The
+versions, and \NLost{} that had answered in July no longer did. Most of the loss has one cause. The
 official Python SDK published a breaking major release nine days after our snapshot,
 servers that declared the dependency as a range resolved to it, and they no longer
-start: \PySDKLostCI{} of the Python-SDK servers that worked in July. Pinning the SDK
+start: \PySDKTwoCI{} of the Python-SDK servers that worked in July fail with its
+signature. Pinning the SDK
 below the new release restores them. Conformance among the servers that still start
 did not move.
 

@@ -1,5 +1,6 @@
 \subsection{The Model Context Protocol}
-MCP standardizes how LLM agents discover and invoke external tools. A client and
+MCP standardizes how large language model (LLM) agents discover and invoke external
+tools. A client and
 server negotiate a protocol version and capabilities during an \texttt{initialize}
 handshake. The client can then list tools (\texttt{tools/list}) and invoke them
 (\texttt{tools/call}). Messages follow JSON-RPC 2.0, including its error-object
@@ -15,8 +16,8 @@ detectors~\cite{mcpfirstglance}. Another surveys the protocol's ecosystem and it
 security threats~\cite{mcplandscape}. A third examines 67,057 servers across six
 registries and finds registry weaknesses that allow a server's identity to be
 hijacked, again by static analysis~\cite{mcpfirstlooksecurity}. MCPacific maps
-124,267 unique servers and their tools across marketplaces from listing
-data~\cite{mcpacific}, and a study of destructive-tool approval samples 1,000
+124,267 unique servers and their tools across marketplaces from listing data and static
+analysis of their source code~\cite{mcpacific}, and a study of destructive-tool approval samples 1,000
 repositories from the official registry and reads their source~\cite{neitherconfirms}.
 Ours differs on both axes: the
 population comes from the official registry a client resolves against, and every
@@ -25,14 +26,14 @@ server is executed.
 Registry measurement elsewhere crawls several marketplaces and characterizes scale,
 maintenance and supply-chain concentration across some 8,000 servers, using
 marketplace data without running any of them~\cite{mcpcrawler}. A companion dataset
-effort catalogues 3,238 candidate MCP
-repositories on GitHub and classifies them by operational role, again from repository evidence~\cite{mcpgithubdataset}, and a parallel line studies
+effort validates 2,297 MCP repositories on GitHub, from 3,238 candidates, and
+classifies them by operational role, again from repository evidence~\cite{mcpgithubdataset}, and a parallel line studies
 the \emph{application} side, characterizing how 1,723 MCP applications configure and
 supervise the servers they consume~\cite{mcpapps}. A census of the registry's version
 history finds that 51.1\% of servers with more than one version changed what they
 advertise between versions, most of them without notice, and that such drift
-predicts security findings~\cite{mcpsilentdrift}; it reads each version's metadata and
-source and runs none of them. Fault taxonomies take another route and mine GitHub
+predicts security findings~\cite{mcpsilentdrift}; it reads every version's registry
+metadata and the source of 14,353 servers, and runs none of them. Fault taxonomies take another route and mine GitHub
 issues~\cite{runtimefaults,realfaults}. One finds tool faults
 and data-schema faults the two most frequent categories~\cite{runtimefaults}, the same two areas our harness tests. None of this
 work executes a server.
@@ -41,9 +42,9 @@ work executes a server.
 Some prior work does execute MCP servers, to find security problems. Sandboxed
 behavioral scanners hunt vulnerabilities in curated corpora~\cite{sandboxscan}, and
 taint-style analyzers confirm exploitable flaws across tens of thousands of
-repositories~\cite{viper}. A security-invariants benchmark avoids live third-party
-execution altogether in favor of fixtures and a 40-repository metadata
-sample~\cite{securityinvariants}. Malicious-server detection, authentication studies
+repositories~\cite{viper}. A security-invariants benchmark relies mostly on fixtures
+and scripted workloads, and adds a bounded run against two unmodified third-party
+servers~\cite{securityinvariants}. Malicious-server detection, authentication studies
 and dynamic assessment of internet-facing endpoints all keep to security
 questions~\cite{maliciousmcp,remoteauth,exposedbydesign}. MCP-FSD screens 21,097
 servers from nine registries for filesystem access beyond each tool's declared
@@ -79,13 +80,17 @@ with inputs the server should reject. Section~\ref{sec:results} compares the two
 handshake rates.
 
 \subsection{The specification's own error-handling debate}
-The categorization this paper measures is under active revision. SEP-1303, accepted
+The categorization this paper measures is under active revision through
+Specification Enhancement Proposals (SEPs). SEP-1303, accepted
 and reflected in the current specification, moved tool input validation errors out of
 protocol errors and into tool execution errors, reasoning that a language model can
 self-correct only from an error that reaches its context~\cite{sep1303}. SEP-2145,
 open and in review as of 23 November 2026, extends the same treatment to tool resolution failures
-including unknown tools. Its stated purpose is alignment with what the Python and
-TypeScript SDKs already do~\cite{sep2145}. We measure what fraction of the deployed
+including unknown tools. Its pull request describes the change as aligning the
+specification with existing Python and TypeScript SDK behavior; the proposal itself
+notes that the TypeScript SDK's main branch moved to protocol errors in March 2026 and
+would have to revert that change, so the alignment is with the Python SDK and with
+the TypeScript 1.x releases that deployed servers run~\cite{sep2145}. We measure what fraction of the deployed
 ecosystem the proposed alignment already describes, and the discussion argues from that
 measurement for accepting it. Two recent experiments bear on the premise both proposals
 share, that a model recovers from an error it can see. Across 1,920 fault-injection

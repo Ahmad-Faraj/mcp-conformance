@@ -3,6 +3,15 @@
 *Working title: "Does Your MCP Server Actually Follow the Protocol? A Large-Scale
 Execution-Based Conformance Study." Started 2026-07-19.*
 
+> **Status and deviations (added 23 November 2026).** The study is reported as
+> *"Installed, Launched, Probed: An Execution-Based Conformance Census of the Model Context Protocol Registry"*. It departed from this plan in two ways, both described
+> in the paper: the census ran once in the online single-phase condition rather than
+> the two-phase `--network=none` run planned under *Network condition*, and verdicts
+> are not judged against the negotiated version (each check encodes a requirement the
+> observed revisions state, and accepts either channel where a revision moved a
+> categorization). The venue plan under *Artifacts to release* is superseded. The text below is
+> the plan as written.
+
 ## Research questions
 
 - **RQ1 (Runnability):** What fraction of registry-published, locally-installable MCP

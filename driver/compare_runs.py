@@ -213,6 +213,30 @@ def main():
         "NPinTested": f"{pin_n:,}",
         "NPinRestored": f"{pin_restored:,}",
     }
+    # The September run launched the PyPI servers whose console script is not named
+    # after the package with the entry point resolved from package metadata, which the
+    # July launcher did not do. A server that answers only under that corrected
+    # command is a launcher change, not a recovery, so the like-for-like rate
+    # excludes it.
+    ep_rows = [k for k, r in g_after.items() if r.get("entrypoint_mismatch")]
+    ep_only = {k for k in ep_rows
+               if g_after[k].get("handshake_ok") and not g_after[k].get("naive_handshake_ok")}
+    hs_same = hs_after - len(ep_only)
+    macros["NSeptEntrypoint"] = f"{len(ep_rows):,}"
+    macros["NGainedEntrypoint"] = f"{sum(1 for k in gained if k in ep_only):,}"
+    macros["NSeptHandshakeSameCmd"] = f"{hs_same:,}"
+    macros["SeptHandshakeRateSameCmd"] = pct(hs_same, len(g_after))
+
+    # Of the Python-SDK servers that worked in July, those whose September failure
+    # carries the SDK 2.0 signature. The rest stopped for causes not attributed.
+    py_set = set(py_was)
+    py_sdk2 = [k for k in sdk2 if k in py_set]
+    macros["NPySDKTwoBroke"] = f"{len(py_sdk2):,}"
+    macros["PySDKTwoRate"] = pct(len(py_sdk2), len(py_was), 0)
+    _p, lo, hi = wilson(len(py_sdk2), len(py_was))
+    macros["PySDKTwoCI"] = (f"{macros['PySDKTwoRate']} (95" + chr(92) + "% CI "
+                            f"{100*lo:.0f}--{100*hi:.0f})")
+
     _p, lo, hi = wilson(len(py_was) - len(py_now), len(py_was))
     macros["PySDKLostCI"] = (f"{macros['PySDKLostRate']} (95" + chr(92) + "% CI "
                              f"{100*lo:.0f}--{100*hi:.0f})")

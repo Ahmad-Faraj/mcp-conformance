@@ -22,7 +22,7 @@ Because the census ran with the network available, we audited the captured outpu
 for evidence that server code produced effects outside its container. At least \OutboundFailPct{} of servers attempted an
 outbound connection that failed and logged an error. A successful connection leaves
 no trace in the captured output, and this figure is a lower bound. Our redactor caught credential-shaped values in the output of
-\NCredRedacted{} servers, and on reading each one, four were live: three printed
+\NCredRedacted{} servers, and on reading each one, four were real values rather than placeholders: three printed
 session tokens they had generated for local use, and one auto-provisioned an API key
 and account against a third-party service. The fifth printed a configuration example
 whose key was a placeholder. The provisioned key is the class our frame's exclusion of credential-requiring
@@ -45,20 +45,20 @@ name-and-shame list of individual servers. Security-relevant findings are record
 in a private disclosure log with maintainer contacts resolved from registry
 repository metadata. We reported \NMalformedReported{} of the \NMalformedDies{} servers that stop serving
 after a malformed frame to their maintainers through their issue trackers; the
-remaining \NMalformedUnreachable{} list no repository we could reach. At the time of
-writing \NMalformedFixed{} of those reports are closed as resolved, and
+remaining \NMalformedUnreachable{} list no repository we could reach. As of 26 September 2026, \NMalformedFixed{} of those reports are closed as resolved, and
 \NMalformedReleased{} of the projects have published a release since closing them. One
 maintainer corrected our severity assessment, and the paper follows that correction
 (Section~\ref{sec:threats}). We also reported the input-validation gap in the
 TypeScript SDK's low-level \texttt{Server} API (Section~\ref{sec:consequences}) to
 the SDK maintainers, who have labeled it for design work on both the 1.x and 2.x
 lines. We did not open an issue against each of the \NSilentNotices{} servers that run a
-tool on an argument their own schema rejects. The defect we identify there belongs to the library.
+tool on an argument their own schema rejects. We attribute that defect to the library.
 \SilentExecTS{} of them are built on the SDK whose low-level API publishes a schema it
 does not enforce, and a per-server report would tell an author their code is at fault
-where our own analysis says it is not.
+where our analysis points to the SDK.
 Notices are drafted and released with the harness so that any maintainer can check
-their own server, their identities are withheld from the dataset, and the report went to the SDK, which
+their own server; those servers' identities are withheld from the dataset; and the
+report went to the SDK, which
 can fix it. The
 remaining findings concern unknown-tool handling and stdout contamination, and they
 are of lower severity and appear only in aggregate.

@@ -22,9 +22,8 @@ in one check: for \textsf{tools-call-invalid-args} we accept an \texttt{isError}
 result as evidence that the server rejected the ill-typed argument. An
 \texttt{isError} produced instead by an unrelated runtime or network failure is
 indistinguishable to the harness, and would be counted as argument checking that did
-not in fact occur. The rating pass below puts a number on that: a quarter of the
-responses the classifier read as argument checking were, to a human reader, tools
-that had run anyway.
+not in fact occur. The rating pass below cannot measure that confound: it covers only replies without
+\texttt{isError}, so this case remains unmeasured.
 
 A weaker reading of the same verdict deserves stating, because a reviewer will
 reach it. The harness poisons one declared property, and for
@@ -39,7 +38,8 @@ neither refuses it nor signals anything, which is the behavior the specification
 validation requirement exists to prevent. The remaining \(\NSilentExec{} -
 \NSilentIntPoison{}\) carry a poison that no coercion rule would repair. A
 replication that varied the poison by declared type would separate the two
-populations, and the released transcripts record what was sent in every case.
+populations, and the harness records what was sent in every case; the released transcripts carry
+it for every server whose identity is not withheld.
 
 A second artifact affects the same check. Where a tool declares several required
 properties, the harness poisons one and fills the rest with placeholder values, so a
@@ -59,8 +59,8 @@ Our population is self-contained, locally-installable servers distributed on npm
 PyPI using the stdio transport. This excludes remote-only servers (which we cannot
 execute without provisioning hosted infrastructure) and servers requiring
 credentials (which we exclude for both ethics and reproducibility). Section~\ref{sec:frame} gives the size of each excluded class, and every
-rate is confined to the stated frame. The largest exclusion is the \NFunnelRemote{}
-remote-only servers, which outnumber the frame itself.
+rate is confined to the stated frame. The largest exclusion is the \NFunnelRemote{} servers that declare no package, nearly
+all of them remote-only, which outnumber the frame itself.
 Whether remote and credentialed servers behave the same way is untested here. Agent
 clients mostly launch local stdio servers, and we studied this population first.
 
@@ -74,17 +74,19 @@ namespaces, and the distribution is heavy-tailed: the largest single publisher
 accounts for \TopPublisherN{} servers (\TopPublisherPct{} of the census) and the ten
 largest for \TopTenPct{}. Servers from one publisher frequently share a template and
 behave near-identically; a binomial interval that treats them as independent trials
-is therefore too narrow. Every interval
-reported in the text comes from a bootstrap over publishers rather than over servers.
+is therefore too narrow. Every interval on a census-wide rate in the text comes from a bootstrap over publishers
+rather than over servers; intervals on sub-populations (the entry-point re-probe, the
+Python-SDK servers in the re-run, and the one-server-per-publisher rates below) are
+Wilson intervals.
 Table~\ref{tab:verdicts} and Figure~\ref{fig:sdk} show Wilson intervals, which are
 narrower, and serve to read the per-check and per-family distributions rather than to
 support an inference. The widening is substantial: the handshake
 interval is \HandshakeDesignEffect{} times wider than the binomial one
 (\HandshakeRateCl{} against \HandshakeRate{}). Error-as-result becomes
-\ErrAsResultRateCl{} and silent type non-enforcement \NoTypecheckRateCl{}. As a second
+\ErrAsResultRateCl{} and type non-enforcement \NoTypecheckRateCl{}. As a second
 check we recompute each rate on a subset holding one server per namespace
 (\NuniqPub{} servers): handshake yield \HandshakeRatePub{}, error-as-result
-\ErrAsResultRatePub{}, silent type non-enforcement \NoTypecheckRatePub{}, and no
+\ErrAsResultRatePub{}, type non-enforcement \NoTypecheckRatePub{}, and no
 conclusion changes under either treatment. The largest publisher is atypical in
 runnability at a \TopPublisherHandshake{} handshake yield, and its presence moves the
 census figure by \TopPublisherDepressionPP{} percentage points.
@@ -104,8 +106,8 @@ stratum size puts the true count near \NSilentExecCorrected{}
 Two limits on that exercise. One rater labeled the sample, so the agreement measures
 the rule against a single reader and not the reliability of two independent readers.
 An earlier pass by the same rater, used for training and released alongside the
-labels, is not part of this result: it was taken at speed and the tool revealed the
-classifier's answer after each item, so those items were no longer blind. The sample
+labels, is not part of this result: it was taken at speed and the tool revealed a language model's label for each item after the rater chose, so
+those items were no longer blind. The sample
 reported here is drawn from responses that rater had not seen.
 
 \paragraph{Severity of the malformed-frame finding, and a limitation it exposed}
@@ -148,7 +150,7 @@ dependency and falls into the \textsf{no-known-SDK} residual whatever it is buil
 Of the \NMalformedDies{} servers that fail this check, \NMalformedOpaque{} are written
 in a language that attribution cannot resolve and \NMalformedGo{} of those are Go. The
 residual therefore means ``no SDK our method can see,'' not ``no SDK,'' and its
-contrast with the official-SDK families in Section~\ref{sec:rq5} should be read that
+contrast with the official-SDK families in Section~\ref{sec:rq4} should be read that
 way. We resolve each repository's language from registry metadata and release the
 table.
 
@@ -181,16 +183,20 @@ its arguments may have run in a different mode from the one its entry specifies.
 \paragraph{Interrupted probes}
 \NInterrupted{} probes (\NInterruptedPct{}) ended for reasons that may lie outside the
 server (Section~\ref{sec:method-env}): \NKilled{} killed by the memory cap or the disk
-guard, and \NHarnessError{} aborted by a harness-side error. Counting
-\NInterruptedNoHandshake{} of them as non-handshaking can depress the handshake yield by
-at most \NInterruptedDepressionPP{} percentage points and does not affect
-conformance rates. Each is identifiable in the released census rows by its exit code
+guard, and \NHarnessError{} aborted by a harness-side error. The harness errors are excluded from every
+denominator, so only the \NKilledNoHandshake{} killed runs that never completed a
+handshake can depress the handshake yield, by at most \KilledDepressionPP{} percentage
+points, and none of them affects conformance rates. Each is identifiable in the released census rows by its exit code
 or its missing verdicts.
 
 \paragraph{Reproducibility}
-Every number in this paper is regenerated by the released analysis scripts from the
-released census rows, and we have checked that the regenerated values match the ones
-printed here, including from a fresh clone that holds only the release. The harness ships with a test suite that
+Every number in this paper except the rating-pass statistics is regenerated by the
+released analysis scripts from the released census rows, and we have checked that the
+regenerated values match the ones printed here, including from a fresh clone that
+holds only the release. The rating-pass statistics need the key that links each rated
+item to its server, which stays private with the withheld identities. The July harness
+cut each logged frame at 2,000 characters, so long replies in the July transcripts are
+truncated; the September harness logs frames whole. The harness ships with a test suite that
 runs the probe against small servers built to exhibit each behavior the paper reports,
 and asserts the verdict for each. They range from a fully conforming server to the SDK
 default to one that dies on a malformed frame. The same suite
@@ -201,8 +207,9 @@ them is tagged \texttt{census-v1}, and the probe logic there is unchanged from t
 version that was calibrated.
 
 The registry changes daily, and the object of study is the snapshot of
-19 July 2026. By 23 November 2026 it listed more than 69,000 active servers, about four
-times our frame, and most of its entries now declare a remote endpoint, so the local
+19 July 2026. By 23 November 2026 it listed more than 69,000 active entries by our count of its
+public API, about four times the \Nframe{} of our snapshot, and most of them now
+declare a remote endpoint, so the local
 stdio servers we census are a shrinking share of it.
 A longitudinal study of the same registry shows how fast it moves, growing from 3,510
 to 18,966 servers over 88.6 days~\cite{registrydrift}.

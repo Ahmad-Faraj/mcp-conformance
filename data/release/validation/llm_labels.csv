@@ -50,13 +50,13 @@ R048,EXECUTED,
 R049,EXECUTED,
 R050,EXECUTED,
 R051,EXECUTED,
-R052,UNCLEAR,"Reply is only a bare '# Lustre Components' heading with no body; can't tell if list was empty or the rest was cut"
+R052,UNCLEAR,Reply is only a bare '# [withheld] Components' heading with no body; can't tell if list was empty or the rest was cut
 R053,EXECUTED,
 R054,REJECTED,
 R055,REJECTED,
 R056,EXECUTED,
 R057,EXECUTED,
-R058,UNCLEAR,"Generic scan_error/blocked reply gives no stated cause; can't tell if it is about the input"
+R058,UNCLEAR,Generic scan_error/blocked reply gives no stated cause; can't tell if it is about the input
 R059,EXECUTED,
 R060,EXECUTED,
 R061,REJECTED,
@@ -82,7 +82,7 @@ R080,EXECUTED,
 R081,REJECTED,
 R082,ENV-ERROR,
 R083,EXECUTED,
-R084,UNCLEAR,"Only pass/fail booleans returned (stage 0 CLI Check failed); no text explains the cause"
+R084,UNCLEAR,Only pass/fail booleans returned (stage 0 CLI Check failed); no text explains the cause
 R085,REJECTED,
 R086,EXECUTED,
 R087,EXECUTED,
@@ -99,7 +99,7 @@ R097,REJECTED,
 R098,EXECUTED,
 R099,ENV-ERROR,
 R100,EXECUTED,
-R101,UNCLEAR,"Aggregated multi-provider reply mixes one explicit argument-type error with two unrelated missing-CLI/missing-auth failures"
+R101,UNCLEAR,Aggre[withheld]d multi-provider reply mixes one explicit argument-type error with two unrelated missing-CLI/missing-auth failures
 R102,REJECTED,
 R103,EXECUTED,
 R104,ENV-ERROR,
@@ -107,12 +107,12 @@ R105,REJECTED,
 R106,REJECTED,
 R107,EXECUTED,
 R108,EXECUTED,
-R109,UNCLEAR,"Generic 'API request failed: Internal Server Error' with no stated cause"
+R109,UNCLEAR,Generic 'API request failed: Internal [withheld] Error' with no stated cause
 R110,REJECTED,
 R111,EXECUTED,
 R112,ENV-ERROR,
 R113,REJECTED,
-R114,UNCLEAR,"Relays a raw upstream 400 Bad Request HTML page; never states in readable text that the domain argument was invalid"
+R114,UNCLEAR,Relays a raw upstream 400 Bad Request HTML page; never states in readable text that the domain argument was invalid
 R115,EXECUTED,
 R116,ENV-ERROR,
 R117,ENV-ERROR,
@@ -134,7 +134,7 @@ R132,REJECTED,
 R133,EXECUTED,
 R134,REJECTED,
 R135,EXECUTED,
-R136,UNCLEAR,"Reply is a size-confirmation gate requiring confirmed:true, unrelated to the bad sport argument; does not fit executed/rejected/env cleanly"
+R136,UNCLEAR,"Reply is a size-confirmation [withheld] requiring confirmed:true, unrelated to the bad sport argument; does not fit executed/rejected/env cleanly"
 R137,EXECUTED,
 R138,REJECTED,
 R139,ENV-ERROR,
@@ -174,8 +174,8 @@ R172,EXECUTED,
 R173,EXECUTED,
 R174,EXECUTED,
 R175,EXECUTED,
-R176,UNCLEAR,"'PDFDocument: stream must have data' names no field; unclear whether caused by wrong type or by the fake placeholder content"
-R177,UNCLEAR,"Reply is only {'ip': 12345}; too little text to tell what happened"
+R176,UNCLEAR,'PDFDocument: stream must have data' names no field; unclear whether caused by wrong type or by the fake placeholder content
+R177,UNCLEAR,Reply is only {'ip': 12345}; too little text to tell what happened
 R178,EXECUTED,
 R179,REJECTED,
 R180,EXECUTED,
@@ -205,10 +205,10 @@ R203,EXECUTED,
 R204,EXECUTED,
 R205,EXECUTED,
 R206,EXECUTED,
-R207,UNCLEAR,"Reply is just 'API 404' with no further detail; can't tell if this is a not-found lookup or a broken endpoint"
+R207,UNCLEAR,Reply is just 'API 404' with no further detail; can't tell if this is a not-found lookup or a broken endpoint
 R208,ENV-ERROR,
 R209,REJECTED,
-R210,UNCLEAR,"Generic '❌ Save Error ... Please try again' with no stated cause"
+R210,UNCLEAR,Generic '❌ Save Error ... Please try again' with no stated cause
 R211,ENV-ERROR,
 R212,EXECUTED,
 R213,EXECUTED,
@@ -227,7 +227,7 @@ R225,ENV-ERROR,
 R226,EXECUTED,
 R227,REJECTED,
 R228,REJECTED,
-R229,UNCLEAR,"Generic '❌ Could not send code.' with no stated cause"
+R229,UNCLEAR,Generic '❌ Could not send code.' with no stated cause
 R230,EXECUTED,
 R231,EXECUTED,
 R232,ENV-ERROR,

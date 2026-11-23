@@ -53,30 +53,31 @@ Protocol Registry}
 \orgname{Suez Canal University}, \city{Ismailia}, \country{Egypt}}
 
 \abstract{
-\textbf{Purpose:} The Model Context Protocol (MCP) connects LLM agents to external
-tools, and public registries now list tens of thousands of MCP servers. Prior studies of this
-ecosystem are mostly static, security-focused, or stop at the handshake. We ask how published servers answer the error
-cases the protocol defines.
+\textbf{Purpose:} The Model Context Protocol (MCP) connects language-model agents to
+external tools, and public registries now list tens of thousands of MCP servers. Prior
+studies of this ecosystem are mostly static, security-focused, or stop at the
+handshake. We ask how published servers answer the error cases the protocol defines.
 
 \textbf{Methods:} From the official registry (\Nframe{} unique servers) we run a
 complete census of all \Nattempted{} self-contained, locally-installable servers, each in
 an isolated sandbox. A conformance harness sends each one an unknown tool
-name, an argument of the wrong type and a malformed protocol frame. We re-ran the same
+name, an argument of the wrong type and a malformed protocol frame. We re-run the same
 frame sixty-nine days later.
 
-\textbf{Results:} Only \HandshakeRateCorr{} of installable servers start and complete
-the initialization handshake of the 2025 protocol revisions. Of those that respond,
-\ErrAsResultRateCl{} report an unknown tool differently from the specification's
-illustration. Another \SilentExecRateCl{} run a tool on an argument their own declared
-schema rejects and return an ordinary result, although the specification requires
-input validation. Both behaviors trace to SDK defaults rather than
-to server authors. A breaking release of the official Python SDK, published nine days
-after our snapshot, stopped \PySDKLostRate{} of the Python-SDK servers that had worked,
-and pinning the SDK below it restores them. Conformance among the servers that still
-ran did not change.
+\textbf{Results:} Only \HandshakeRateCorrPt{} start and complete the 2025 revisions'
+initialization handshake. Of those that respond,
+\ErrAsResultRateClPt{} report an unknown tool as an ordinary tool result, not the
+protocol error the specification illustrates. Another \SilentExecRateClPt{} run a tool
+on an argument their own declared schema rejects and return an ordinary result,
+although the specification requires input validation. Both concentrate in a few
+software development kits (SDKs), whose defaults reproduce them. A breaking release of the official Python SDK, published nine days after our
+snapshot, stopped \PySDKTwoRate{} of the Python-SDK servers that had worked; pinning
+the SDK below it restored all \NPinRestored{} we tested. Error reporting and
+malformed-frame recovery among the servers that still ran did not change.
 
 \textbf{Conclusion:} Error-path behavior is decided largely by the SDKs servers
-depend on, so fixes belong in the specification and the SDKs. We release the harness and the disclosure-filtered dataset.}
+depend on, so fixes belong in the specification and the SDKs. We release the harness
+and the disclosure-filtered dataset.}
 
 \keywords{Model Context Protocol, conformance testing, software ecosystems,
 dependency management, LLM agents, mining software repositories}

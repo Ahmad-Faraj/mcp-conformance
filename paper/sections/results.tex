@@ -15,8 +15,7 @@ five never serve the protocol, and Figure~\ref{fig:failures} classifies those
 failures by cause.
 
 Servers that only need credentials or configuration are counted apart from servers
-that crash, since a missing setting is a documentation gap. Most failures happen
-\emph{after} a successful install: the package downloads, then the process crashes,
+that crash, since a missing setting is a documentation gap. Most failures happen \emph{after} a successful install (Table~\ref{tab:startup}): the package downloads, then the process crashes,
 hangs, or exits without speaking the protocol. The software fails after the packaging
 has done its job. A concurrent random draw of 400 npm
 servers reports a 48.8\% handshake rate~\cite{randomdraw2026}, against \NpmRate{} for
@@ -30,13 +29,12 @@ stopped there. Ours excludes, by construction, any server that declares a requir
 setting without a default (Section~\ref{sec:frame}). Removing credential-gated and
 unavailable packages from their count gives 195 of 345, or 56.5\%. The rest of the
 difference has candidate causes that one comparison cannot separate. They probe each
-draw exactly once through \texttt{npx}, with no retry. Their snapshot (22 August 2026,
-24,135 servers) is five weeks later than ours, and a registry that grew from 3,510 to
-18,966 servers in 88.6 days~\cite{registrydrift} is mostly newer entries by the later
-date. A weekly practitioner probe of the same registry, which handshakes 300 npm and 150
+draw exactly once through \texttt{npx}, with no retry. Their snapshot (22 August 2026, 24,135 servers) is five weeks later than ours
+(\Nframe{}), in a registry that grew from 3,510 to 18,966 servers in 88.6
+days~\cite{registrydrift}. A weekly practitioner probe of the same registry, which handshakes 300 npm and 150
 PyPI entries and lists their tools, reports 73\% working on npm and 49\% on
 PyPI~\cite{mcpverified}, the same order as our \NpmRateCorr{} and \PypiRateCorr{}. Measured three independent ways,
-between a quarter and a half of published servers do not start. Our contribution is not
+roughly a quarter to a half of the servers in these frames do not start. Our contribution is not
 that rate. It is what the servers that do start do with the inputs in the
 subsections that follow.
 
@@ -55,7 +53,7 @@ Table~\ref{tab:verdicts} reports the verdict distribution for each check over th
 \Nresponders{} responding servers, with 95\% Wilson confidence intervals. Lifecycle
 and tool-listing conformance are high, and the discriminating checks are error handling,
 argument type enforcement, and malformed-input survival. \NoTypecheckRateCl{} of
-responders failed to reject a wrong-typed required argument, which
+responders failed to reject a wrong-typed argument, which
 Section~\ref{sec:consequences} decomposes into the servers that reported the problem
 anyway and the smaller class that did not. \MalformedDiesRateCl{} failed to recover from a
 malformed frame, which we classify as a robustness and conformance failure. The
@@ -137,23 +135,27 @@ already validates, rejects the identical call with an \texttt{isError} result. W
 not test the Python SDKs under the same conditions, and their absence from this
 population stands as an observation only. Within
 the TypeScript SDK the gap is that one supported construction path publishes a
-contract the library never enforces. The servers on that path have not declined a check
-the SDK offered them. Of the \SilentExecTS{} TypeScript-SDK servers,
+contract the library never enforces. We did not determine which API each of these servers uses; a server on the low-level
+path has not declined a check the SDK offered it. Of the \SilentExecTS{} TypeScript-SDK servers,
 \SilentExecTSCaret{} declare a caret range and none declares an exact version.
 Because each server was installed fresh, those ranges resolve to the newest 1.x. The
 behavior is current, and a fix on the 1.x line would reach almost all of these
 servers at their next install.
 
-The unknown-tool divergence has a merged fix that deployed servers do not show. The
+The unknown-tool divergence has a merged fix that deployed servers do not run. The
 SDK's tracker records tool resolution as corrected in March 2026, four months before
 our crawl. The change moves the tool-not-found check outside the handler's
 \texttt{try} block, letting it propagate as a protocol error~\cite{sdkpr1389,sdkissue1510}.
-We rebuilt the minimal high-level server on releases 1.28.0, 1.29.0 and 1.30.1 and
-sent the same unknown-tool call. All three answer with an \texttt{isError} result
-whose text reads \texttt{MCP error -32602: Tool \ldots{} not found}. The protocol
-error is raised and then delivered inside a successful response, where a client
-branching on JSON-RPC errors cannot see it. This explains a puzzle in our own data:
-the census ran after the fix shipped, and the rate did not move.
+It was merged into the main branch, which became the SDK's 2.0 packages under new
+names, and was not applied to the 1.x line. We rebuilt the minimal high-level server
+on releases 1.28.0, 1.29.0 and 1.30.1 and sent the same unknown-tool call. All three
+answer with an \texttt{isError} result whose text reads
+\texttt{MCP error -32602: Tool \ldots{} not found}: the check still sits inside the
+\texttt{try}, so the protocol error is raised, caught and delivered inside a
+successful response, where a client branching on JSON-RPC errors cannot see it. The
+first stable release of the 2.0 server package came on 27 July 2026, after our
+snapshot, and every census server built on the official TypeScript SDK resolves a
+1.x or earlier release, so none of them carries the fix.
 
 The low-level path loses the tool name as well, which we had not tested. That API
 takes one handler for every \texttt{tools/call} request, and the handler receives the
@@ -178,6 +180,7 @@ unenforced.
 \input{tables/consequences}
 
 \subsection{RQ4: Where practice and specification disagree, and which one moved}
+\label{sec:rq4}
 \ErrAsResultRateCl{} of responding servers answered a call to a tool that does not exist
 with an \texttt{isError} tool-execution result instead of a JSON-RPC protocol error. The
 specification's error-handling section lists ``unknown tool'' under \emph{Protocol
@@ -190,28 +193,31 @@ accepted and reflected in the specification, reclassified input validation error
 protocol errors to tool execution errors on the grounds that a model can only
 self-correct from an error it can see~\cite{sep1303}. SEP-2145, open at the time of
 writing, proposes the same move for tool resolution failures, covering unknown and
-disabled tools. Its stated rationale is that the change ``aligns specification with existing
-Python and TypeScript SDK behavior''~\cite{sep2145}. We can say how much of
+disabled tools. Its pull request describes the change as one that ``aligns specification with
+existing Python and TypeScript SDK behavior''~\cite{sep2145}; the proposal itself
+notes that the TypeScript SDK's main branch has since moved the other way. We can say how much of
 the deployed ecosystem that alignment already describes: \ErrAsResultRateCl{} of
 responding servers. (Aggregate figures from this census were posted to the
 proposal's discussion thread while it was open.) The other \NotErrAsResultPct{} do
 not form one population: \UnknownProtoErrCount{} servers emit a protocol error coded
 \texttt{-32602} or \texttt{-32601}, \UnknownWrongCodeCount{} use some other code, and
-\UnknownProseCount{} return a plain success that states the failure only in its text,
-a mechanism neither proposal describes.
+\UnknownProseCount{} return no error at all: almost all of them answer with a plain
+success that states the failure only in its text, a mechanism neither proposal
+describes, and a few answer as though another request had been made or do not reply.
 
 To explain the uniformity, we attribute each server to its SDK from its resolved
 dependency graph (Figure~\ref{fig:sdk}, Table~\ref{tab:sdk}). We take the exact
 package version the probe launched and resolve its runtime dependencies through
 deps.dev. A server that reaches an SDK through a third-party wrapper is credited
 to that SDK and not to the residual. \SDKDirect{} servers name an SDK among their own
-dependencies, and \SDKIndirect{} reach one only through a wrapper. For
-\SDKUnattributed{} we have no graph: the package or the probed version has since been
-withdrawn from its registry. The behavior tracks the SDK: the
+dependencies, and \SDKIndirect{} reach one only through a wrapper. The remaining
+\SDKUnattributed{} reach no known SDK: \SDKNoSDK{} have a resolved graph with none in
+it, and for \SDKNoGraph{} we have no graph because the package or the probed version
+has since been withdrawn from its registry. The behavior tracks the SDK: the
 official TypeScript and Python SDKs and the FastMCP framework all default to it. A
 small number of TypeScript-SDK servers emit the protocol error, which shows the
-alternative is reachable within the SDK without being its default, and the official
-reference servers behave the same way.
+alternative is reachable within the SDK without being its default. The official
+reference servers follow the default.
 
 Our attribution recognizes a fixed list of known SDK package names, and the residual
 \textsf{no-known-SDK} category holds servers with none of those names anywhere in
@@ -232,7 +238,7 @@ code at all: it is built on the official Go SDK, whose stdio transport ends the
 session on a decode error (Section~\ref{sec:threats}). Our attribution had recorded it
 as having no known SDK, because a Go binary published through npm declares no MCP
 dependency. Reading each residual server's repository language finds
-\NGoResidual{} such Go servers, all of which complete a handshake.
+\NGoResidual{} such Go servers among the responders.
 
 They behave as a family, and not as the rest of the population does. \NGoMalformedFail{}
 of the \NGoResponding{} fail the malformed-frame check, a rate of \GoMalformedRate{}
@@ -252,7 +258,7 @@ mechanism and not as a rate for the Go ecosystem.
 \begin{figure}[t]
   \centering
   \includegraphics[width=\linewidth]{figures/sdk.pdf}
-  \caption{Unknown-tool responses by SDK family. In every family, most servers answer with an \texttt{isError} result. Bars show 95\% Wilson intervals, and families
+  \caption{Unknown-tool responses by SDK family. In every official-SDK family, most servers answer with an \texttt{isError} result; in the no-known-SDK residual, under half do. Bars show 95\% Wilson intervals, and families
   with fewer than 25 servers appear in Table~\ref{tab:sdk} only.}
   \label{fig:sdk}
 \end{figure}
@@ -264,19 +270,19 @@ mechanism and not as a rate for the Go ecosystem.
 We test whether runnability and conformance correlate with the package registry
 (Figure~\ref{fig:byregistry}). Runnability differs: npm servers complete a
 handshake much more often than PyPI servers (\NpmRate{} of \NpmN{} against
-\PypiRateRaw{} of \PypiN{}, a difference of \GapRunnableCl{}). Conformance does not:
+\PypiRateRaw{} of \PypiN{}, a difference in percentage points (pp) of \GapRunnableCl{}). Conformance does not:
 the same publisher-cluster bootstrap puts the error-as-result difference at
 \GapErrAsResultCl{}, an interval spanning zero. Both comparisons use the same method,
 and neither rests on a stronger footing than the other. The pattern follows from RQ4,
 where the divergence is inherited from the SDKs and both language ecosystems' SDKs
-share the same default. The registry a server ships on changes whether it
-starts but not whether it conforms.
+share the same default. The registry a server ships on changes whether it starts but not how it reports an
+unknown tool.
 
 Part of this gap came from our own launcher, and we corrected for it. We launch PyPI
 servers as \texttt{uvx <package>}, which resolves only
 if the package's console script is named after the package. npm's \texttt{npx}
 resolves the entry point from \texttt{package.json} and has no such requirement.
-\NEntrypointBlocked{} PyPI servers (\EntrypointBlockedPct{} of the PyPI population)
+\NEntrypointSeen{} PyPI servers (\EntrypointSeenPct{} of the PyPI population)
 installed successfully but were never launched for that reason and no other. Our
 classifier identifies \NEntrypointSeen{} such rows in the census, the completed
 re-probe covers \NEntrypointBlocked{} of them, and \NEntrypointUnreprobed{} were

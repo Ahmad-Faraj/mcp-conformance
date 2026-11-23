@@ -72,14 +72,16 @@ def verdicts_table(rows):
         for ch in r.get("checks", []):
             tally[ch["id"]][ch["verdict"]] += 1
     out = [r"\begin{table}[t]", r"\centering",
-           r"\caption{Verdict distribution per check over responding servers, with 95\% Wilson CIs on the pass rate. For \textsf{tools-call-unknown}, Other is almost entirely error-as-result, which is not scored as a failure, so its low pass rate measures how many servers emit the protocol error rather than how many conform. Other is otherwise skip or warn.}",
+           r"\caption{Verdict distribution per check over responding servers, with 95\% Wilson CIs on the pass rate. For \textsf{tools-call-unknown}, Other is almost entirely error-as-result, which is not scored as a failure, so its low pass rate measures how many servers emit the protocol error rather than how many conform. Other is otherwise skip, warn, or no verdict for that check.}",
            r"\label{tab:verdicts}", r"\begin{tabular}{lrrrr}", r"\toprule",
            r"Check & Pass & Fail & Other & Pass rate (95\% CI) \\", r"\midrule"]
     for cid in CHECK_ORDER:
         c = tally.get(cid, Counter())
         p = c.get("pass", 0)
         f = c.get("fail", 0)
-        other = sum(v for k, v in c.items() if k not in ("pass", "fail"))
+        # Every responder counts once per check: a server with no verdict for a
+        # check (no tools to inspect, say) is Other, so each row sums to n.
+        other = n - p - f
         _, lo, hi = wilson(p, n)
         out.append(f"{esc(cid)} & {p} & {f} & {other} & {100*p/n:.1f} ({100*lo:.1f}--{100*hi:.1f}) \\\\" if n else f"{esc(cid)} & {p} & {f} & {other} & - \\\\")
     out += [r"\bottomrule", r"\end{tabular}", r"\end{table}"]
