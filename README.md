@@ -4,7 +4,7 @@
 each in an isolated sandbox, and drives it through a suite of protocol-conformance
 and robustness checks. It is the measurement harness behind the paper *"Installed,
 Launched, Probed: An Execution-Based Conformance Census of the Model Context
-Protocol Registry"*, under review at Empirical Software Engineering.
+Protocol Registry"*.
 
 - Preprint: https://doi.org/10.5281/zenodo.22996025
 - Code and data archive: https://doi.org/10.5281/zenodo.22981443
