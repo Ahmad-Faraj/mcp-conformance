@@ -57,6 +57,15 @@ paper/emse/*.fls
 paper/emse/*.fdb_latexmk
 paper/emse/*.spl
 paper/emse/build*.log
+# SN Computer Science build: same rule, the PDF is tracked.
+paper/sncs/*.aux
+paper/sncs/*.log
+paper/sncs/*.out
+paper/sncs/*.bbl
+paper/sncs/*.blg
+paper/sncs/*.fls
+paper/sncs/*.fdb_latexmk
+paper/sncs/*.spl
 __pycache__/
 *.pyc
 

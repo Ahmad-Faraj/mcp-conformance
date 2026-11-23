@@ -1,4 +1,4 @@
-"""Build a one-file LaTeX version of the EMSE manuscript for Editorial Manager.
+"""Build a one-file LaTeX version of a Springer manuscript for Editorial Manager.
 
 Springer compiles the uploaded source into the review PDF itself, and its upload
 form accepts one main .tex as the manuscript with supporting files beside it. The
@@ -8,7 +8,9 @@ class, the style and the compiled bibliography as separate flat files, compiles 
 result in isolation and checks it matches the repository build.
 
 Usage:
-  python tools/make_single_tex.py [--out dist/emse-single]
+  python tools/make_single_tex.py [--build emse|sncs] [--out dist/<build>-single]
+
+Both Springer builds share the figures in paper/emse/figures.
 """
 
 import argparse
@@ -21,16 +23,18 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 PAPER = ROOT / "paper"
 EMSE = PAPER / "emse"
+FIGURES = EMSE / "figures"
+BUILD = EMSE  # set from --build in main()
 BS = "\\"
 
 INPUT = re.compile(r"\\input\{([^}]+)\}")
 
 
 def resolve(name: str) -> Path:
-    """Find an \\input target the way the EMSE build does: beside emse, then paper."""
+    """Find an \\input target the way the Springer builds do: beside the build, then paper."""
     stem = name[:-4] if name.endswith(".tex") else name
     stem = stem.replace("../", "")
-    for base in (EMSE, PAPER):
+    for base in (BUILD, PAPER):
         p = base / (stem + ".tex")
         if p.exists():
             return p
@@ -67,15 +71,20 @@ def inline(text: str, depth: int = 0) -> str:
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--out", default=str(ROOT / "dist" / "emse-single"))
+    ap.add_argument("--build", default="emse", choices=["emse", "sncs"])
+    ap.add_argument("--out")
     args = ap.parse_args()
+    global BUILD
+    BUILD = PAPER / args.build
+    if args.out is None:
+        args.out = str(ROOT / "dist" / f"{args.build}-single")
 
     out = Path(args.out)
     if out.exists():
         shutil.rmtree(out)
     out.mkdir(parents=True)
 
-    src = (EMSE / "main.tex").read_text(encoding="utf-8")
+    src = (BUILD / "main.tex").read_text(encoding="utf-8")
     # Drop the input-path hook and its comment; nothing is read from elsewhere now.
     lines = src.split("\n")
     kept = []
@@ -86,7 +95,7 @@ def main():
             continue
         kept.append(line)
     src = "\n".join(kept)
-    src = src.replace(BS + "graphicspath{{figures/}}", "")
+    src = re.sub(r"\\graphicspath\{\{[^}]*\}\}", "", src)
     src = src.replace(BS + "bibliography{../refs}", BS + "bibliography{refs}")
 
     tex = inline(src)
@@ -98,11 +107,11 @@ def main():
         return 1
     (out / "main.tex").write_text(tex, encoding="utf-8")
 
-    for f in (EMSE / "figures").glob("*.pdf"):
+    for f in FIGURES.glob("*.pdf"):
         shutil.copy2(f, out / f.name)
     shutil.copy2(PAPER / "refs.bib", out / "refs.bib")
     for name in ("sn-jnl.cls", "sn-basic.bst"):
-        shutil.copy2(EMSE / name, out / name)
+        shutil.copy2(BUILD / name, out / name)
 
     for cmd in (["pdflatex", "-interaction=nonstopmode", "main.tex"],
                 ["bibtex", "main"],
@@ -123,7 +132,7 @@ def main():
         m = re.search(r"Pages:\s+(\d+)", p)
         return int(m.group(1)) if m else -1
 
-    n_single, n_repo = pages(out / "main.pdf"), pages(EMSE / "main.pdf")
+    n_single, n_repo = pages(out / "main.pdf"), pages(BUILD / "main.pdf")
     if n_single != n_repo:
         print(f"page count differs: single {n_single}, repository {n_repo}")
         return 1

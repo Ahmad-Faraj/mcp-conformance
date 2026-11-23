@@ -1,0 +1,162 @@
+\documentclass[pdflatex,sn-basic]{sn-jnl}
+
+% ---------------------------------------------------------------------------
+% SN Computer Science (Springer) build.
+%
+% Same sections, same generated numbers, same analysis as the IEEEtran build in
+% ../main.tex and the Springer build in ../emse. What this journal asks for
+% differs from EMSE: a structured abstract (Purpose, Methods, Results,
+% Conclusion; 150-250 words), numbered citations in square brackets, and consent
+% statements among the declarations. Review is single-blind, so the author is
+% named.
+%
+% The figures are the Springer-width ones in ../emse/figures.
+%
+% Numeric macros are AUTO-GENERATED -- never hand-edit them; edit the analysis.
+% ---------------------------------------------------------------------------
+
+\usepackage{newtxtext,newtxmath}  % Times body, so the figures and the text
+                                 % share a typeface
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage{amsmath}
+\usepackage{url}
+\usepackage{hyperref}
+
+\graphicspath{{../emse/}}  % the sections include figures/<name>.pdf
+% The journal asks for numbered citations in square brackets.
+\setcitestyle{numbers,square}
+% The shared sections input tables by a path relative to ../, so let LaTeX
+% look there as well as here.
+\makeatletter\def\input@path{{../}{./}}\makeatother
+
+\input{../numbers}              % \Nframe, \Neligible, \Nprobed, ... (generated)
+\input{../validation_numbers}   % \ValKappa, \ValPrecision, ... (generated)
+\newcommand{\theauthor}{the author}
+\input{../comparison_numbers} % July against the September re-run (generated)
+\input{../disclosure_numbers}   % \NMalformedFixed, ... (generated)
+
+% Review is single-blind, so this build carries the real artifact location.
+\newcommand{\ArtifactURL}{\url{https://github.com/Ahmad-Faraj/mcp-conformance}}
+
+\begin{document}
+
+\title[An Execution-Based Conformance Census of the MCP Registry]{Installed,
+Launched, Probed: An Execution-Based Conformance Census of the Model Context
+Protocol Registry}
+
+\author*[1]{\fnm{Ahmed Elsayed Abdo Ali}\sur{Faraj}}\email{FCIugs25@ci.suez.edu.eg}
+
+\affil[1]{\orgdiv{Faculty of Computers and Informatics},
+\orgname{Suez Canal University}, \city{Ismailia}, \country{Egypt}}
+
+\abstract{
+\textbf{Purpose:} The Model Context Protocol (MCP) connects LLM agents to external
+tools, and public registries now list tens of thousands of MCP servers. Prior studies of this
+ecosystem are mostly static, security-focused, or stop at the handshake. We ask how published servers answer the error
+cases the protocol defines.
+
+\textbf{Methods:} From the official registry (\Nframe{} unique servers) we run a
+complete census of all \Nattempted{} self-contained, locally-installable servers, each in
+an isolated sandbox. A conformance harness sends each one an unknown tool
+name, an argument of the wrong type and a malformed protocol frame. We re-ran the same
+frame sixty-nine days later.
+
+\textbf{Results:} Only \HandshakeRateCorr{} of installable servers start and complete
+the initialization handshake of the 2025 protocol revisions. Of those that respond,
+\ErrAsResultRateCl{} report an unknown tool differently from the specification's
+illustration. Another \SilentExecRateCl{} run a tool on an argument their own declared
+schema rejects and return an ordinary result, although the specification requires
+input validation. Both behaviors trace to SDK defaults rather than
+to server authors. A breaking release of the official Python SDK, published nine days
+after our snapshot, stopped \PySDKLostRate{} of the Python-SDK servers that had worked,
+and pinning the SDK below it restores them. Conformance among the servers that still
+ran did not change.
+
+\textbf{Conclusion:} Error-path behavior is decided largely by the SDKs servers
+depend on, so fixes belong in the specification and the SDKs. We release the harness and the disclosure-filtered dataset.}
+
+\keywords{Model Context Protocol, conformance testing, software ecosystems,
+dependency management, LLM agents, mining software repositories}
+
+\maketitle
+
+\section{Introduction}\label{sec:intro}
+\input{../sections/intro}
+
+\section{Background and Related Work}\label{sec:related}
+\input{../sections/related}
+
+\section{Methodology}\label{sec:method}
+\input{../sections/method}
+
+\section{Results}
+\input{../sections/results}
+
+\section{The Same Frame, Sixty-Nine Days Later}\label{sec:rerun-top}
+\input{../sections/rerun}
+
+\section{Discussion}\label{sec:discussion}
+\input{../sections/discussion}
+
+\section{Threats to Validity}
+\input{../sections/threats}
+
+\section{Ethics and Responsible Disclosure}\label{sec:ethics}
+\input{../sections/ethics}
+
+\section{Conclusion}\label{sec:conclusion}
+\input{../sections/conclusion}
+
+\backmatter
+
+\bmhead{Acknowledgements}
+The author conceived the study, made its design and interpretive decisions, and directed the writing. Claude (Anthropic), a generative AI system, used as Claude Opus 5 and Claude Opus 5.5, wrote the measurement harness and the analysis code, assisted with literature search, running the census and the statistical analysis, and drafted and edited the text under that direction. The interpretation and recommendations in the Discussion were written from answers the author supplied and were approved by the author. Every reference and every claim attributed to a cited source was checked against that source, and every number is regenerated from the released data by the released scripts. No AI system is an author, and the author takes full responsibility for the content.
+
+\section*{Statements and Declarations}
+
+\bmhead{Funding}
+No funding was received for conducting this study.
+
+\bmhead{Competing interests}
+The author declares no competing interests.
+
+\bmhead{Ethics approval}
+This study executes and measures publicly published software packages. It involves
+no human subjects and required no ethics board approval. Section~\ref{sec:ethics} states the
+measures taken to limit harm to the maintainers whose servers were executed and to
+the third-party services some of them contacted.
+
+\bmhead{Consent to participate}
+Not applicable. The study involves no human participants.
+
+\bmhead{Consent for publication}
+Not applicable.
+
+\bmhead{Data and code availability}
+The conformance harness is available at \ArtifactURL{} with the analysis pipeline
+and the disclosure-filtered census dataset, and the code that produced the census
+is tagged \texttt{census-v1}. The release contains one record per probed server, carrying every verdict behind every number in this paper, and the same for the September re-run. It also holds the raw JSON-RPC transcripts, the registry snapshot that defines the sampling frame, the classified responses to the invalid-argument check, the blinded rating labels with their codebook, the pinning experiment and the eligibility validation. Together they recompute the funnel and every reported rate, and a test suite that runs on every change checks the harness verdicts and the release itself. Two
+filters are applied and documented with the data. The identities of \NWithheld{}
+servers with security-relevant findings are withheld pending disclosure, as is one
+server whose maintainer asked to be removed. These servers keep every measurement,
+but we publish neither their names nor their transcripts, and credential material
+that servers emitted at runtime is redacted. Neither filter alters any verdict or
+count, and the paper's figures regenerate from the release unchanged. The release
+is archived on Zenodo under the concept DOI
+\href{https://doi.org/10.5281/zenodo.22981443}{\texttt{10.5281/zenodo.22981443}}, which
+resolves to the current version; the version this paper reports is
+\texttt{10.5281/zenodo.22991985}.
+
+\bmhead{Author contribution}
+The sole author conceived and designed the study, directed the construction of the
+harness and the analysis pipeline, ran the census, carried out the rating pass,
+handled the disclosure process, and made the interpretive decisions in the
+manuscript. The use of a generative AI system is described in
+Section~\ref{sec:genai} and under Acknowledgements.
+
+\bibliography{../refs}
+
+\end{document}
