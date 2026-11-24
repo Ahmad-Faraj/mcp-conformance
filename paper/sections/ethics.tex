@@ -17,24 +17,8 @@ need install and probe in a single pass. We execute no server that declares a
 requirement for credentials, both because it lies outside our frame and because doing
 so could send real requests to third-party systems.
 
-\paragraph{Observed side effects of networked measurement}
-Because the census ran with the network available, we audited the captured output
-for evidence that server code produced effects outside its container. At least \OutboundFailPct{} of servers attempted an
-outbound connection that failed and logged an error. A successful connection leaves
-no trace in the captured output, and this figure is a lower bound. Our redactor caught credential-shaped values in the output of
-\NCredRedacted{} servers, and on reading each one, four were real values rather than placeholders: three printed
-session tokens they had generated for local use, and one auto-provisioned an API key
-and account against a third-party service. The fifth printed a configuration example
-whose key was a placeholder. The provisioned key is the class our frame's exclusion of credential-requiring
-servers was meant to prevent, and we have redacted every such value from the released
-dataset and asked the service to revoke the provisioned key and delete the account.
-Excluding servers that \emph{declare} required
-credentials does not exclude servers that \emph{acquire} them unprompted, which makes
-declaration-based eligibility filtering a weaker ethical guarantee than it
-appears. A network-isolated probe phase should be the default for
-measurement at this scale, and we recommend replications use the harness's
-two-phase mode. We used the single-phase condition because it let one disposable host run the
-whole ecosystem, and the side effects above are what it cost.
+Appendix~\ref{app:sideeffects} reports the side effects of the networked
+measurement that we observed.
 
 \paragraph{Responsible disclosure}
 Some of our findings concern robustness. A server that stops serving after a
@@ -77,8 +61,5 @@ were withheld. The comparison cannot reveal which finding belongs to which serve
 nor any transcript, and we withhold both. Identities are restored only
 where a maintainer has fixed the defect or asked to be named.
 
-\paragraph{Registry and maintainer impact}
-Our crawl pages sequentially through the registry's public API and backs off on
-errors. Our installs draw each package once per probe from its public registry
-in the ordinary way. The released harness lets any author check their own server's
-conformance before publishing.
+Appendix~\ref{app:impact} describes the load the census placed on registries and
+maintainers.

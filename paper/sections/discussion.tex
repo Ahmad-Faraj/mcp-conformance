@@ -27,11 +27,8 @@ response.
 The unknown-tool case is a disagreement about the error channel, and the client is
 still told the call failed. Here the client is told nothing. Input validation is an
 explicit MUST in the specification with no pending proposal to relax it, so
-this cannot be framed as the specification lagging practice. \SilentExecTS{} of the
-\NSilentExec{} are built on the official TypeScript SDK, whose low-level
-\texttt{Server} API publishes a tool's \texttt{inputSchema} and does not enforce it
-(Section~\ref{sec:consequences}). That looks like a library gap rather than
-\NSilentExec{} separate author mistakes.
+this cannot be framed as the specification lagging practice. Section~\ref{sec:consequences} traces it to a library gap rather than to separate
+author mistakes.
 
 The client can no longer tell the result apart from a correct one. There is no error
 code, no \texttt{isError} flag, nothing to branch on. An empty feed, returned for top

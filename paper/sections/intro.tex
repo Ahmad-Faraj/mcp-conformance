@@ -25,15 +25,13 @@ self-contained, locally-installable server, launch each in an isolated sandbox, 
 drive it through a conformance harness. The harness exercises the initialization
 lifecycle, tool listing and declared-schema validity. It then sends three inputs that
 come up in ordinary agent sessions: a call to an unknown tool, a call with a
-wrong-typed argument, and a malformed protocol frame. Every check tests behavior that all
-observed revisions describe in the same terms, and the version each server negotiates is
-recorded with its result. Requirements stated with an RFC-2119 keyword
+wrong-typed argument, and a malformed protocol frame. Every check tests behavior that all observed revisions require, and the version each
+server negotiates is recorded with its result. Requirements stated with an RFC-2119 keyword
 (\textsf{MUST}/\textsf{SHOULD}) are graded apart from behavior the specification
 only shows in an example.
 
 Only \HandshakeRateCorr{} of installable servers get as far as a completed protocol
-handshake. The rest fail in ways we classify into a startup-failure taxonomy, from
-install errors to silent exits to hangs. Among servers that do respond,
+handshake.  Among servers that do respond,
 \ErrAsResultRateCl{} report a call to a non-existent tool as a ``successful''
 tool-execution error (\texttt{isError: true}) instead of the JSON-RPC protocol error
 the specification illustrates. We trace this divergence to the default
@@ -52,9 +50,8 @@ versions, and \NLost{} that had answered in July no longer did. Most of the loss
 official Python SDK published a breaking major release nine days after our snapshot,
 servers that declared the dependency as a range resolved to it, and they no longer
 start: \PySDKTwoCI{} of the Python-SDK servers that worked in July fail with its
-signature. Pinning the SDK
-below the new release restores them. Conformance among the servers that still start
-did not move.
+signature. Pinning the SDK below the new release restored all \NPinRestored{} we tested. Error
+reporting and malformed-frame recovery among the servers that still start did not move.
 
 We organize the study around five research questions:
 
@@ -77,19 +74,19 @@ We organize the study around five research questions:
 This paper makes five contributions:
 \begin{itemize}
   \item \textbf{A protocol-level conformance measurement of the MCP ecosystem by
-    execution} (C1): prior ecosystem studies read code and metadata, or run servers to
+    execution} : prior ecosystem studies read code and metadata, or run servers to
     find vulnerabilities or to check that they start. We install every
     eligible server in the registry, speak the protocol to it, and test how it
     responds to inputs.
-  \item \textbf{A taxonomy} (C2) of why installable servers fail to start, and of
+  \item \textbf{A taxonomy} of why installable servers fail to start, and of
     what a server that fails to reject a bad argument returns to the client.
-  \item \textbf{A root-cause account of the spec--practice divergence} (C3): by
+  \item \textbf{A root-cause account of the spec--practice divergence}: by
     attributing each server to its SDK, we show that the dominant divergence comes from defaults in the official SDKs.
-  \item \textbf{Open infrastructure} (C4): a conformance harness whose checks align
+  \item \textbf{Open infrastructure}: a conformance harness whose checks align
     with the official suite's categories and that runs against any deployed stdio
     server, with a test suite, and the released measurement dataset. Others can
     repeat the census, and authors can check their own servers.
-  \item \textbf{A dated natural experiment} (C5): re-running the same frame isolates
+  \item \textbf{A dated natural experiment}: re-running the same frame isolates
     a single SDK release that stopped more than half of the Python-SDK servers that had
     worked, confirmed by reversing it.
 \end{itemize}

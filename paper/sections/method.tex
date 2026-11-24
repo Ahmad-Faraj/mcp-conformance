@@ -148,20 +148,6 @@ them with every other harness error. Of the \NKilled{} killed runs, only one had
 completed a handshake first; the startup table files most of the rest under
 \textsf{crash-exit-137} and the others by the error they printed before the kill.
 
-\subsection{SDK-level confirmation}
-\label{sec:sdk-probe}
-Where a conformance failure concentrates in one SDK family, the census cannot
-say whether the library permits the failure or the authors introduced it
-independently. For the input-validation result we probed the SDK on its own. We build
-two minimal servers, each exposing one tool that declares a single required string
-property. One uses the low-level \texttt{Server} API and the other the high-level
-\texttt{McpServer} API, both on the same SDK release. Each is driven with the harness
-check used in the census: a \texttt{tools/call} carrying an
-integer where the declared schema requires a string. The construction is otherwise
-identical, so any difference in outcome is a property of the API path. We report the
-result in Section~\ref{sec:consequences}, and the two servers and the probe script
-are released with the harness.
-
 \subsection{Funnel accounting}
 RQ1 asks whether a server runs, and we count every stage:
 declared $\rightarrow$ eligible (self-contained stdio npm/PyPI) $\rightarrow$ handshake completed

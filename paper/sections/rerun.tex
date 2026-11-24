@@ -73,12 +73,7 @@ on \texttt{mcp\textgreater{}=2,\textless{}3}~\cite{pysdk3309}. The official Type
 SDK did not break servers in place in the same way: it shipped its 2.0 under new package
 names, so servers that depend on the original package still resolve 1.x.
 
-A census of the same registry's version history reports drift of another
-kind: servers that change what they advertise from one version to the
-next~\cite{mcpsilentdrift}. What we observe needs no new version at all. Each
-server here was launched at the version it declared in July, and what changed was
-what its dependency ranges resolved to. A registry that tracks version history, or a
-client that pins a server's version, sees no change and is still exposed to this one.
+Appendix~\ref{app:drift} contrasts this with version drift in the registry.
 
 \paragraph{What this run is and is not}
 It is not an independent census. It is the same frame re-probed, so it says nothing
