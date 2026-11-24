@@ -1,6 +1,9 @@
 \label{sec:rerun}
 
-The census frame is fixed at the snapshot of 19 July 2026, so re-running it probes
+Repeated measurement of one population is an established way to see how software
+changes, for example assertion use across Linux kernel release
+series~\cite{kernelassertions} and data clumps across 2,696 tagged versions of 16
+repositories~\cite{dataclumps}. The census frame is fixed at the snapshot of 19 July 2026, so re-running it probes
 the same servers at the same declared versions. What their launch commands resolve is
 not fixed. Each launch installs the package and whatever its dependency ranges admit
 on the day. We re-ran the complete frame on \SeptDate{}, sixty-nine days later. The
@@ -72,6 +75,11 @@ feature-frozen at the 2025-11-25 specification and advised package authors to de
 on \texttt{mcp\textgreater{}=2,\textless{}3}~\cite{pysdk3309}. The official TypeScript
 SDK did not break servers in place in the same way: it shipped its 2.0 under new package
 names, so servers that depend on the original package still resolve 1.x.
+Upstream transitions that break deployed software are not peculiar to MCP: when
+Chrome moved browser extensions to Manifest v3, it failed to preserve the function of
+some extensions, and 293 had still not migrated when one longitudinal study
+ended~\cite{manifestv3}. The difference here is that the servers did not change at
+all; only what their dependency ranges resolved to did.
 
 Appendix~\ref{app:drift} contrasts this with version drift in the registry.
 

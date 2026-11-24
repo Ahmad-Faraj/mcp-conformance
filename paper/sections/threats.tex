@@ -25,8 +25,7 @@ indistinguishable to the harness, and would be counted as argument checking that
 not in fact occur. The rating pass below cannot measure that confound: it covers only replies without
 \texttt{isError}, so this case remains unmeasured.
 
-A weaker reading of the same verdict deserves stating, because a reviewer will
-reach it. The harness poisons one declared property, and for
+A weaker reading of the same verdict deserves stating. The harness poisons one declared property, and for
 \NSilentIntPoison{} of the \NSilentExec{} silent executions the poison is the integer
 \texttt{12345} where the schema declares a string. A runtime that coerces an integer
 to a string will then answer a well-formed question correctly, and the code-scanner

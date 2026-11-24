@@ -136,17 +136,13 @@ Not applicable.
 \bmhead{Data and code availability}
 The conformance harness is available at \ArtifactURL{} with the analysis pipeline
 and the disclosure-filtered census dataset, and the code that produced the census
-is tagged \texttt{census-v1}. The release contains one record per probed server, carrying every verdict behind every number in this paper, and the same for the September re-run. It also holds the raw JSON-RPC transcripts, the registry snapshot that defines the sampling frame, the classified responses to the invalid-argument check, the blinded rating labels with their codebook, the pinning experiment and the eligibility validation. Together they recompute the funnel and every reported rate, and a test suite that runs on every change checks the harness verdicts and the release itself. Two
-filters are applied and documented with the data. The identities of \NWithheld{}
-servers with security-relevant findings are withheld pending disclosure, as is one
-server whose maintainer asked to be removed. These servers keep every measurement,
-but we publish neither their names nor their transcripts, and credential material
-that servers emitted at runtime is redacted. Neither filter alters any verdict or
-count, and the paper's figures regenerate from the release unchanged. The release
-is archived on Zenodo under the concept DOI
-\href{https://doi.org/10.5281/zenodo.22981443}{\texttt{10.5281/zenodo.22981443}}, which
-resolves to the current version; the version this paper reports is
-\texttt{10.5281/zenodo.22991985}.
+is tagged \texttt{census-v1}. The identities of \NWithheld{} servers with
+security-relevant findings are withheld pending disclosure, as is one server whose
+maintainer asked to be removed, and credential material that servers emitted at
+runtime is redacted. Neither filter alters any verdict or count. The release is
+archived on Zenodo under the concept DOI
+\href{https://doi.org/10.5281/zenodo.22981443}{\texttt{10.5281/zenodo.22981443}};
+the version this paper reports is \texttt{10.5281/zenodo.22991985}.
 
 \bmhead{Author contribution}
 The sole author conceived and designed the study, directed the construction of the
