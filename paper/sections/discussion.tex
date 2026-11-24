@@ -93,7 +93,9 @@ that transition, and the July census is the baseline against which it can be
 compared.
 
 \paragraph{Recommendations}
-The specification should accept SEP-2145. By its own client guidance a tool execution
+The specification should accept SEP-2145. Our evidence comes from local stdio servers,
+and remote servers may divide differently: a small remote audit found protocol errors
+for half of its unknown-tool calls~\cite{mehanactionability}. By its own client guidance a tool execution
 error \textsf{SHOULD} reach the model and a protocol error only
 \textsf{MAY}~\cite{mcpspec2026}, and agents act far more reliably on a failure they
 are shown than on one they are not~\cite{loudquiet}. It should state the rule with an

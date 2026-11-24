@@ -35,8 +35,9 @@ advertise between versions, most of them without notice, and that such drift
 predicts security findings~\cite{mcpsilentdrift}; it reads every version's registry
 metadata and the source of 14,353 servers, and runs none of them. Fault taxonomies take another route and mine GitHub
 issues~\cite{runtimefaults,realfaults}. One finds tool faults
-and data-schema faults the two most frequent categories~\cite{runtimefaults}, the same two areas our harness tests. None of this
-work executes a server.
+and data-schema faults the two most frequent categories~\cite{runtimefaults}, the same two areas our harness tests. Almost none of this work executes a server: the
+exception runs a security scanner on a sample of 83 manually configured
+servers~\cite{mcpfirstglance}.
 
 \subsection{Execution-based work is security-focused}
 Some prior work does execute MCP servers, to find security problems. Sandboxed
@@ -48,16 +49,21 @@ servers~\cite{securityinvariants}. Malicious-server detection, authentication st
 and dynamic assessment of internet-facing endpoints all keep to security
 questions~\cite{maliciousmcp,remoteauth,exposedbydesign}. MCP-FSD screens 21,097
 servers from nine registries for filesystem access beyond each tool's declared
-contract and confirms 150 vulnerable instances by paired dynamic
-execution~\cite{mcpfsd}. The assessment of internet-facing endpoints comes closest to
+contract and confirms 150 vulnerable instances by paired dynamic execution~\cite{mcpfsd}. ToFu
+fuzzes 3,405 tools on 273 servers with security checks derived from their metadata and
+finds that real-world tools frequently fail to enforce their documented input
+semantics, in 343 tools across 118 servers~\cite{tofu}. Its checks target security
+weakness classes; ours grades whether a server enforces the types its own schema
+declares, as conformance. The assessment of internet-facing endpoints comes closest to
 one of our checks. It sends malformed JSON-RPC messages to hosted HTTP servers and
-flags those that leak internals or accept the messages without error, 83 servers
-across two categories~\cite{exposedbydesign}. That check asks whether a malformed
+flags those that leak internals or accept the messages without error: 31 schema-bypass
+and 52 fuzzing-acceptance findings among 414 audited servers~\cite{exposedbydesign}. That check asks whether a malformed
 message exposes something. Ours asks whether a local stdio session survives a frame it
 cannot parse and still answers the next request.
 
-The MCPZoo dataset collects 56,053 distinct servers from public markets, of which
-16,356 were deployed and verified runnable~\cite{mcpzoodataset}. Building on it, Chen
+The MCPZoo dataset collects 129,059 server records (56,053 distinct) from public
+sources and includes 16,356 server instances deployed and verified as
+runnable~\cite{mcpzoodataset}. Building on it, Chen
 et al.\ assemble 64,611 unique servers, of which more than 37,288 support dynamic
 analysis, and use them to show that existing security scanners are unreliable, with
 fewer than half of sampled alerts holding up under manual validation~\cite{mcpzoo}.
@@ -97,8 +103,10 @@ share, that a model recovers from an error it can see. Across 1,920 fault-inject
 trials, agents treated a failure as a problem in 91.3\% of trials when the tool
 returned an explicit error and in 58.8\% when it returned a plausible wrong
 value~\cite{loudquiet}. Where and how an error reaches the model also changes whether it
-recovers, by 10 to 14 points on one benchmark~\cite{sameerror}. Neither experiment
-compares MCP's two error channels directly. Concurrent with this work, a practitioner census posted to the same
+recovers, by 10 to 14 points on one benchmark~\cite{sameerror}. Neither experiment compares MCP's two error channels directly. The only other
+wire-level observation of those channels on real servers is a small audit of ten
+remote registry servers: of ten calls to a nonexistent tool, five came back as
+protocol errors coded \texttt{-32602}~\cite{mehanactionability}. Concurrent with this work, a practitioner census posted to the same
 proposal probed roughly 10,500 \emph{remote} registry endpoints and harvested their
 tool lists. It reports that \(88.8\%\) of mutating tools declare no output schema, and
 argues that the proposal's output-validation clause is inert for most of the write
@@ -119,10 +127,12 @@ suite has not been used to measure the deployed ecosystem.
 Other work tests the SDKs themselves. MCPGuard checks the official SDKs against the
 specification and confirms 13 conformance gaps in the Python SDK 1.26.0 and 19 in the
 TypeScript SDK 1.29.0, which it shows can carry over to servers built on
-them~\cite{mcpguard}. A study of the specification's optional clauses finds SDK
-implementations that leave room for misuse~\cite{clausecompliance}. Both place the
-problem in the libraries, and our attribution of server behavior to SDKs measures how
-far it reaches across deployed servers. As far as we know, ours is the first
-reproducible conformance measurement of the deployed ecosystem that installs and
-executes the published servers and tests how they answer the error cases the protocol
-defines, with an open harness and dataset.
+them~\cite{mcpguard}. A study of the specification's optional clauses finds SDK implementations that leave
+room for misuse~\cite{clausecompliance}, and a study of 535 resolved bugs in four MCP
+development frameworks finds protocol and specification violations behind 14.4\% of
+them and notes that framework bugs propagate to every application built on
+them~\cite{mcpframeworkbugs}. All three place the problem in the libraries, and our attribution of server behavior to SDKs measures how
+far it reaches across deployed servers. As far as we know, ours is the largest unrepaired, single-registry execution census of
+MCP servers aimed at conformance, and the first population-scale measurement of how
+deployed stdio servers answer the error cases the protocol defines, with an open
+harness and dataset.

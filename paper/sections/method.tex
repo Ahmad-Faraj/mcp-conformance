@@ -130,8 +130,9 @@ the consequences for validity.
 The census was executed on a single disposable cloud instance (no cloud credentials attached) using the online single-phase condition: install and probe occur
 in one ephemeral \texttt{-{}-rm} container per server, with nothing cached between
 servers, which keeps disk usage bounded across the full ecosystem. The recorded
-launch command of every run confirms that no volume was mounted. We did not run a
-controlled comparison of the two conditions. In development runs on smaller subsets
+launch command of every run confirms that no volume was mounted. Each server is probed once. The harness retries a server only when the container
+engine itself fails, waiting for it to recover, so a server's own failure is never
+retried. We did not run a controlled comparison of the two conditions. In development runs on smaller subsets
 we saw the same error-as-result prevalence and the same type non-enforcement
 among responding servers under both. Handshake yields from those runs are not
 comparable, because the subsets differed.
@@ -144,7 +145,8 @@ no verdict: a broken pipe or, for \NHarnessUnion{}, a schema property typed as a
 which the July probe could not parse. The probe reaches that code only after the
 handshake and the tool listing, so those \NHarnessUnion{} servers did start; we exclude
 them with every other harness error. Of the \NKilled{} killed runs, only one had
-completed a handshake first.
+completed a handshake first; the startup table files most of the rest under
+\textsf{crash-exit-137} and the others by the error they printed before the kill.
 
 \subsection{SDK-level confirmation}
 \label{sec:sdk-probe}

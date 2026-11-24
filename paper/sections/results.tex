@@ -28,12 +28,22 @@ the frames' different denominators. Their frame keeps servers that need credenti
 stopped there. Ours excludes, by construction, any server that declares a required
 setting without a default (Section~\ref{sec:frame}). Removing credential-gated and
 unavailable packages from their count gives 195 of 345, or 56.5\%. The rest of the
-difference has candidate causes that one comparison cannot separate. They probe each
-draw exactly once through \texttt{npx}, with no retry. Their snapshot (22 August 2026, 24,135 servers) is five weeks later than ours
+difference has candidate causes that one comparison cannot separate. They probe each draw exactly once through \texttt{npx}, with no retry; our harness also
+probes each server once, retrying only when the container engine itself failed, so
+retries do not separate the two. Their snapshot (22 August 2026, 24,135 servers) is five weeks later than ours
 (\Nframe{}), in a registry that grew from 3,510 to 18,966 servers in 88.6
-days~\cite{registrydrift}. A weekly practitioner probe of the same registry, which handshakes 300 npm and 150
-PyPI entries and lists their tools, reports 73\% working on npm and 49\% on
-PyPI~\cite{mcpverified}, the same order as our \NpmRateCorr{} and \PypiRateCorr{}. Measured three independent ways,
+days~\cite{registrydrift}. Snapshot age explains little for npm, though: of the npm
+servers that answered in July, our September re-run lost only \NpmLostRate{}
+(Section~\ref{sec:rerun-top}). What remains is the composition of the servers
+published after our snapshot and the difference between their single \texttt{npx}
+attempt and our containerized launch. A weekly practitioner probe of the same registry, which handshakes 300 npm and 150
+PyPI entries and lists their tools, reports 73\% working on npm and 49\% on PyPI in its
+run of 19 October 2026~\cite{mcpverified}. Its npm figure is the same order as ours
+(\NpmRateCorr{} in July, \SeptNpmRateSameCmd{} in September under the July launcher).
+Its PyPI run postdates the Python SDK 2.0 release, and our own PyPI cohort fell from
+\PypiRateCorr{} in July to \SeptPypiRateSameCmd{} in September; its sampling method
+is not stated, and its sample may include servers published or updated after the
+release. Measured three independent ways,
 roughly a quarter to a half of the servers in these frames do not start. Our contribution is not
 that rate. It is what the servers that do start do with the inputs in the
 subsections that follow.

@@ -61,7 +61,11 @@ execute without provisioning hosted infrastructure) and servers requiring
 credentials (which we exclude for both ethics and reproducibility). Section~\ref{sec:frame} gives the size of each excluded class, and every
 rate is confined to the stated frame. The largest exclusion is the \NFunnelRemote{} servers that declare no package, nearly
 all of them remote-only, which outnumber the frame itself.
-Whether remote and credentialed servers behave the same way is untested here. Agent
+Whether remote and credentialed servers behave the same way is untested here, and
+one small audit suggests they may not: five of ten unknown-tool calls to remote
+registry servers returned a protocol error~\cite{mehanactionability}, against
+\NotErrAsResultPct{} of our responders answering with anything other than
+\texttt{isError}. Agent
 clients mostly launch local stdio servers, and we studied this population first.
 
 \paragraph{Population counts and publisher clustering}

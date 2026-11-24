@@ -222,6 +222,14 @@ def main():
     ep_only = {k for k in ep_rows
                if g_after[k].get("handshake_ok") and not g_after[k].get("naive_handshake_ok")}
     hs_same = hs_after - len(ep_only)
+
+    # Per-registry September rates under July's launcher, for comparison with
+    # measurements taken after the SDK 2.0 release.
+    for reg, tag in (("npm", "Npm"), ("pypi", "Pypi")):
+        sub = [k for k, r in g_after.items() if r.get("registry_type") == reg]
+        ok = sum(1 for k in sub if g_after[k].get("handshake_ok") and k not in ep_only)
+        macros[f"Sept{tag}N"] = f"{len(sub):,}"
+        macros[f"Sept{tag}RateSameCmd"] = pct(ok, len(sub))
     macros["NSeptEntrypoint"] = f"{len(ep_rows):,}"
     macros["NGainedEntrypoint"] = f"{sum(1 for k in gained if k in ep_only):,}"
     macros["NSeptHandshakeSameCmd"] = f"{hs_same:,}"
