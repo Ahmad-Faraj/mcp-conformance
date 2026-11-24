@@ -1,0 +1,46 @@
+% Scientific Reports Discussion: the shared Discussion, condensed, with the limitations
+% the journal asks to see in the main text.
+\label{sec:discussion}
+The behavior tracks the SDK rather than the author. The official TypeScript and Python
+SDKs and the third-party wrappers built on them all default to \texttt{isError}, so
+\ErrAsResultRateCl{} should not be read as consensus among server authors. It measures
+SDK adoption. The lever is a small number of libraries, and a change there reaches
+thousands of servers at once, in either direction: one breaking release of the Python
+SDK stopped \PySDKTwoRate{} of the servers built on it, none of whose authors changed
+anything. The limit of that lever is visible too: the unknown-tool fix recorded on the
+TypeScript SDK's tracker in March 2026 went only into its 2.0 packages, which servers on
+the 1.x dependency never receive.
+
+For the specification, accepting the open proposal to classify unknown tools as tool
+execution errors~\cite{sep2145} would mostly document practice that already exists.
+Rejecting it would leave nine in ten responding servers non-conformant by example. By
+the specification's own client guidance a tool execution error \textsf{SHOULD} reach the
+model and a protocol error only \textsf{MAY}~\cite{mcpspec2026}, and agents act far more
+reliably on a failure they are shown~\cite{loudquiet}. Our evidence comes from local
+stdio servers; a small remote audit found protocol errors for half of its unknown-tool
+calls~\cite{mehanactionability}, so remote servers may divide differently.
+
+Silent execution is a different kind of finding. In the unknown-tool case the client is
+still told the call failed; here it is told nothing. Input validation is an explicit
+requirement with no pending proposal to relax it, and the client cannot tell the result
+apart from a correct one, so there is no retry, no argument repair and no warning to the
+user. SDK authors should validate \texttt{tools/call} arguments against the declared
+schema by default, in the low-level API as well, because most authors never change the
+default. Agent frameworks should not treat a result without \texttt{isError} as correct.
+
+Being published does not mean a server runs, and the registry carries no signal for it;
+the checks it added in November 2026 look for packages that match malware records, not
+for servers that fail to start~\cite{registryosv}. Pimentel et al. report the same gap
+for notebooks~\cite{notebookreproducibility}. The registry could attempt a handshake at
+publish time and show the outcome, and record the entry point and the required
+configuration: \NEntrypointSeen{} PyPI servers could not be launched from registry data
+alone, and we ran this check across \Nprobed{} servers, so it is feasible at registry
+scale.
+
+The study has limits. It covers self-contained, locally-installable servers on npm and
+PyPI using the stdio transport, not remote or credentialed servers, at one snapshot. Its
+handshake rate describes the 2025 protocol lifecycle: revision 2026-07-28 replaces the
+initialization handshake with a discovery call~\cite{mcpversioning}, though its tools
+page keeps the unknown-tool example and the requirement to validate all tool inputs
+unchanged~\cite{mcpspec2026}. The Methods report the remaining threats to validity, and
+the Supplementary Information the analyses behind them.

@@ -1,0 +1,119 @@
+\documentclass[pdflatex,sn-basic]{sn-jnl}
+
+% ---------------------------------------------------------------------------
+% Scientific Reports build (Nature Portfolio), prepared in case the STDF/EKB
+% agreement confirms it covers the article processing charge.
+%
+% Scientific Reports asks for a title of at most 20 words, an unstructured abstract
+% of at most 200 words, a main text of about 4,500 words (Introduction, Results,
+% Discussion; Methods do not count), at most 8 display items, and supplementary
+% material in a separate file. The Introduction, Results and Discussion are
+% condensed versions in this folder; Methods reuse the shared method, ethics and
+% threats sections. supplementary.tex holds the startup comparison, the startup
+% table and the shared appendix, cross-referenced with xr-hyper.
+%
+% Build order: main, supplementary, then both again (see tools/texall_docker.sh).
+% Numeric macros are AUTO-GENERATED -- never hand-edit them; edit the analysis.
+% ---------------------------------------------------------------------------
+
+\usepackage{newtxtext,newtxmath}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage{amsmath}
+\usepackage{url}
+\usepackage{xr-hyper}
+\usepackage{hyperref}
+\externaldocument{supplementary}
+
+\graphicspath{{../emse/}}
+\setcitestyle{numbers,square}
+\makeatletter\def\input@path{{../}{./}}\makeatother
+
+\input{../numbers}
+\input{../validation_numbers}
+\newcommand{\theauthor}{the author}
+\input{../comparison_numbers}
+\input{../disclosure_numbers}
+
+\newcommand{\ArtifactURL}{\url{https://github.com/Ahmad-Faraj/mcp-conformance}}
+\newcommand{\suppname}{Supplementary Section}
+
+\begin{document}
+
+\title[MCP server error handling is largely set by SDKs]{An execution census of
+\Nattempted{} Model Context Protocol servers finds their error handling largely set
+by software development kits}
+
+\author*[1]{\fnm{Ahmed Elsayed Abdo Ali}\sur{Faraj}}\email{FCIugs25@ci.suez.edu.eg}
+
+\affil[1]{\orgdiv{Faculty of Computers and Informatics},
+\orgname{Suez Canal University}, \city{Ismailia}, \country{Egypt}}
+
+\abstract{The Model Context Protocol (MCP) connects language-model agents to external
+tools, and its official registry lists tens of thousands of servers. How a server
+answers a bad request decides whether an agent can notice and recover from the failure,
+yet this ecosystem has mostly been studied without running it. We launched every one of
+the \Nattempted{} self-contained, locally-installable servers in the official registry
+in an isolated sandbox and sent each an unknown tool name, an argument of the wrong type
+and a malformed message. Only \HandshakeRateCorrPt{} started and completed the protocol
+handshake. Of those that responded, \ErrAsResultRateClPt{} reported the unknown tool as
+an ordinary tool result rather than the protocol error the specification illustrates,
+and \SilentExecRateClPt{} ran a tool on input their own schema rejects and returned a
+normal answer. Both behaviors concentrate in a few software development kits, whose
+defaults reproduce them. A re-run sixty-nine days later found that one release of the
+official Python kit, published nine days after our snapshot, had stopped
+\PySDKTwoRate{} of the Python-based servers that had worked; pinning the kit below it
+restored all \NPinRestored{} we tested. We release the harness and the dataset.}
+
+\maketitle
+
+\section{Introduction}
+\input{intro}
+
+\section{Results}
+\input{results}
+
+\section{Discussion}
+\input{discussion}
+
+\section{Methods}\label{sec:method}
+\input{../sections/method}
+\input{methods_extra}
+
+\subsection{Ethics and responsible disclosure}\label{sec:ethics}
+\input{../sections/ethics}
+
+\subsection{Threats to validity}
+\input{../sections/threats}
+
+\subsection{Code availability}
+The conformance harness, the analysis pipeline and the test suite are available at
+\ArtifactURL{}; the code that produced the census is tagged \texttt{census-v1}.
+
+\backmatter
+
+\bmhead{Data availability}
+The disclosure-filtered census dataset is archived on Zenodo under the concept DOI
+\href{https://doi.org/10.5281/zenodo.22981443}{\texttt{10.5281/zenodo.22981443}}; the
+version this paper reports is \texttt{10.5281/zenodo.22991985}. The identities of
+\NWithheld{} servers with security-relevant findings are withheld pending disclosure, as
+is one server whose maintainer asked to be removed, and credential material that servers
+emitted at runtime is redacted. Neither filter alters any verdict or count.
+
+\bmhead{Author contributions}
+The sole author conceived and designed the study, directed the construction of the
+harness and the analysis pipeline, ran the census, carried out the rating pass, handled
+the disclosure process, and made the interpretive decisions in the manuscript. The use
+of generative AI is described in the Methods (Section~\ref{sec:genai}).
+
+\bmhead{Competing interests}
+The author declares no competing interests.
+
+\bmhead{Funding}
+No funding was received for conducting this study.
+
+\bibliography{../refs}
+
+\end{document}

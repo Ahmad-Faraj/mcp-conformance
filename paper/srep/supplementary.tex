@@ -1,0 +1,51 @@
+\documentclass[pdflatex,sn-basic]{sn-jnl}
+
+% Supplementary Information for the Scientific Reports build: the startup-rate
+% comparison, the startup-failure table and the shared appendix of additional
+% analyses. Section, table and figure numbers carry an S prefix, and references to
+% the main text resolve through xr-hyper.
+
+\usepackage{newtxtext,newtxmath}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage{amsmath}
+\usepackage{url}
+\usepackage{xr-hyper}
+\usepackage{hyperref}
+\externaldocument{main}
+
+\graphicspath{{../emse/}}
+\setcitestyle{numbers,square}
+\makeatletter\def\input@path{{../}{./}}\makeatother
+
+\input{../numbers}
+\input{../validation_numbers}
+\newcommand{\theauthor}{the author}
+\input{../comparison_numbers}
+\input{../disclosure_numbers}
+\newcommand{\suppname}{Supplementary Section}
+
+\renewcommand{\thesection}{S\arabic{section}}
+\renewcommand{\thetable}{S\arabic{table}}
+\renewcommand{\thefigure}{S\arabic{figure}}
+
+\begin{document}
+
+\title{Supplementary Information for: An execution census of \Nattempted{} Model
+Context Protocol servers finds their error handling largely set by software
+development kits}
+
+\author{\fnm{Ahmed Elsayed Abdo Ali}\sur{Faraj}}
+\affil{\orgdiv{Faculty of Computers and Informatics},
+\orgname{Suez Canal University}, \city{Ismailia}, \country{Egypt}}
+
+\maketitle
+
+\input{supp_extra}
+\input{../sections/appendix}
+
+\bibliography{../refs}
+
+\end{document}

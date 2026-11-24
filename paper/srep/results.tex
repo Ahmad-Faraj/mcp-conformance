@@ -1,0 +1,171 @@
+% Scientific Reports Results: the shared Results and re-run text, condensed. Every
+% number is a generated macro; detail moved to the Supplementary Information.
+\label{sec:results}
+We launched all \Nattempted{} servers in the eligible frame. On \NHarnessError{} of them
+our own probe failed, leaving no verdict about the server; we exclude them from every
+denominator, which leaves \Nprobed{} graded servers.
+
+\subsection{About two in five eligible servers never complete the handshake}
+Once two launcher artifacts are corrected (below and Supplementary Information), \HandshakeCountCorr{} of \Nprobed{}
+servers complete the MCP handshake, a rate of \HandshakeRateCorr{}, against an
+uncorrected census figure of \HandshakeRateCl{}. Roughly two in five never serve the
+protocol, and Figure~\ref{fig:failures} classifies those failures by cause. Servers that
+only need credentials or configuration are counted apart from servers that crash,
+since a missing setting is a documentation gap. Most failures happen \emph{after} a
+successful install (Supplementary Table~\ref{tab:startup}): the package downloads, then
+the process crashes, hangs, or exits without speaking the protocol. Two independent
+measurements of the same registry give rates of the same order, a random draw of 400 npm
+servers~\cite{randomdraw2026} and a weekly practitioner probe~\cite{mcpverified};
+Supplementary Section~\ref{supp:startup} aligns their frames with ours. Our contribution
+is not that rate. It is what the servers that do start do with the inputs that follow.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\linewidth]{figures/failures.pdf}
+  \caption{Why servers never reach a handshake. Configuration requirements and the
+  entry-point artifact are separated from true startup failures.}
+  \label{fig:failures}
+\end{figure}
+
+\subsection{Error handling, not the lifecycle, separates servers}
+Table~\ref{tab:verdicts} reports the verdict distribution for each check over the
+\Nresponders{} responding servers, with 95\% Wilson confidence intervals. Lifecycle
+and tool-listing conformance are high, and the discriminating checks are error handling,
+argument type enforcement, and malformed-input survival. \NoTypecheckRateCl{} of
+responders failed to reject a wrong-typed argument, and \MalformedDiesRateCl{} failed to
+recover from a malformed frame, which JSON-RPC 2.0 answers with a parse error and a
+reply to every later request~\cite{jsonrpc}. We classify the latter as a robustness and
+conformance failure, not a security one, because under stdio the client is the only
+writer to the server's input (Supplementary Information).
+
+\input{tables/verdicts}
+
+\subsection{Nine in ten servers report an unknown tool as an ordinary tool result}
+\label{sec:rq4}
+\ErrAsResultRateCl{} of responding servers answered a call to a tool that does not exist
+with an \texttt{isError} tool-execution result instead of a JSON-RPC protocol error. The
+specification's error-handling section lists ``unknown tool'' under \emph{Protocol
+Errors} and illustrates it with a \texttt{-32602} example~\cite{mcpspec}, and attaches
+no RFC-2119 keyword, so neither mechanism is scored as a violation. The other
+\NotErrAsResultPct{} do not form one population: \UnknownProtoErrCount{} servers emit a
+protocol error coded \texttt{-32602} or \texttt{-32601}, \UnknownWrongCodeCount{} use
+some other code, and \UnknownProseCount{} return no error at all, almost all of them a
+plain success that states the failure only in its text.
+
+To explain the uniformity, we attribute each server to its SDK from its resolved
+dependency graph (Figure~\ref{fig:sdk}, Table~\ref{tab:sdk}). \SDKDirect{} servers name
+an SDK among their own dependencies, and \SDKIndirect{} reach one only through a wrapper.
+The remaining \SDKUnattributed{} reach no known SDK: \SDKNoSDK{} have a resolved graph
+with none in it, and for \SDKNoGraph{} we have no graph. The behavior tracks the SDK: the
+official TypeScript and Python SDKs and the FastMCP framework all default to it, and the
+official reference servers follow the default. \SDKNoSDKRate{} of the \SDKNoSDK{}
+servers with no known SDK answer an unknown tool with an \texttt{isError} result,
+against about nine in ten in every official-SDK family. Supplementary
+Section~\ref{app:go} tests the same claim on a third SDK, found inside that residual:
+eleven Go servers that behave as a family.
+
+The divergence has a merged fix that deployed servers do not run. The TypeScript SDK
+moved the tool-not-found check outside the handler's \texttt{try} block in March
+2026~\cite{sdkpr1389,sdkissue1510}, but only on the main branch, which became its 2.0
+packages under new names. We rebuilt a minimal server on releases 1.28.0, 1.29.0 and
+1.30.1, and all three still deliver the protocol error inside a successful response.
+Every census server built on the official TypeScript SDK resolves a 1.x or earlier
+release, so none of them carries the fix.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\linewidth]{figures/sdk.pdf}
+  \caption{Unknown-tool responses by SDK family. In every official-SDK family, most
+  servers answer with an \texttt{isError} result; in the no-known-SDK residual, under
+  half do. Bars show 95\% Wilson intervals, and families with fewer than 25 servers
+  appear in Table~\ref{tab:sdk} only.}
+  \label{fig:sdk}
+\end{figure}
+
+\input{tables/sdk}
+
+\subsection{A small group runs tools on input their own schema rejects}
+\label{sec:consequences}
+A server that fails to reject a wrong-typed argument may still report the problem in
+the result \emph{text}, or it may execute the tool and return ordinary-looking output.
+We separate the two by classifying the recorded response of every server in this
+category (Figure~\ref{fig:consequences}, Table~\ref{tab:consequences}). Of
+\NAcceptInvalid{} such servers, \NInBandError{} (\InBandShare{}) reported the problem in
+the result text. \NSilentExec{} (\SilentExecShare{}) executed the tool and returned a
+result with no indication that anything was wrong, and \NUnclassifiable{} could not be
+classified. The hazard class is \SilentExecRateCl{} of responding servers. A human
+rater's blinded labels agree with our classifier on \ValAgree{} of \ValN{} sampled
+responses (Cohen's \(\kappa = \ValKappa{}\), precision \ValPrecision{}, recall
+\ValRecall{}), and reweighting puts the true count near \NSilentExecCorrected{}, so
+\NSilentExec{} is the conservative figure.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\linewidth]{figures/consequences.pdf}
+  \caption{The coarse verdict splits in half. Only the left segment is undetectable
+  by the client: the tool ran on input its schema rejects and returned a well-formed
+  result carrying no error indication.}
+  \label{fig:consequences}
+\end{figure}
+
+The specification's security requirements state that servers \textbf{MUST} validate all
+tool inputs~\cite{mcpspec}, so these servers fail an explicit requirement. A Hacker News
+tool asked for top stories with a limit of \texttt{"not-a-number"} returned an empty
+feed, which an agent reads as there being no stories (Table~\ref{tab:consequences}).
+SDK attribution narrows the cause: \SilentExecTS{} of the \NSilentExec{} are built on the
+official TypeScript SDK and \SilentExecPy{} on either Python SDK, against responding
+populations of \SDKPopTS{} and \SDKPopPy{}. On \texttt{@modelcontextprotocol/sdk} 1.30.0
+and 1.30.1, a server built with the low-level \texttt{Server} API publishes an
+\texttt{inputSchema} and the SDK then does not check arguments against it, while the
+high-level \texttt{McpServer} API rejects the identical call (Supplementary
+Section~\ref{sec:sdk-probe}). We did not determine which API each server uses.
+
+\input{tables/consequences}
+
+\subsection{Whether a server starts depends on its registry; how it reports errors does not}
+\label{sec:rq5}
+npm servers complete a handshake much more often than PyPI servers (\NpmRate{} of
+\NpmN{} against \PypiRateRaw{} of \PypiN{}, a difference in percentage points (pp) of
+\GapRunnableCl{}), while the error-as-result difference is \GapErrAsResultCl{}, an
+interval spanning zero (Figure~\ref{fig:byregistry}). Part of the gap came from our own
+launcher: we launch PyPI servers as \texttt{uvx <package>}, which resolves only if the
+console script is named after the package, and \NEntrypointSeen{} PyPI servers
+(\EntrypointSeenPct{}) installed successfully but were never launched for that reason.
+Re-probing them with the entry point resolved from package metadata recovered
+\EntrypointRecovered{} (\EntrypointRecoveryRate{}). Correcting for this and for declared
+launch arguments raises runnability to \NpmRateCorr{} on npm and \PypiRateCorr{} on
+PyPI. Registry metadata does not record a server's entry point, so a client working
+from the registry alone cannot launch a fifth of published PyPI servers.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\linewidth]{figures/by_registry.pdf}
+  \caption{Handshake yield (PyPI after the entry-point correction) and the
+  error-as-result rate for unknown tools, by package registry, with 95\% intervals
+  from a publisher-cluster bootstrap.}
+  \label{fig:byregistry}
+\end{figure}
+
+\subsection{One SDK release stopped most Python-SDK servers within nine days}
+\label{sec:rerun-top}\label{sec:rerun}
+We re-ran the complete frame on \SeptDate{}, sixty-nine days later, at the same declared
+versions (the Methods describe two changes to the instrument). Under July's launcher,
+\NSeptHandshakeSameCmd{} of \NSeptGraded{} graded servers complete a handshake
+(\SeptHandshakeRateSameCmd{}, against \HandshakeRatePoint{} in July). \NLost{} servers
+that answered in July no longer answer. Measured behavior did not change: on the
+\NPaired{} servers that answered in both runs, error-as-result was \PairedEarBefore{}
+and \PairedEarAfter{}, and failure to recover from a malformed frame \PairedMalBefore{}
+and \PairedMalAfter{}.
+
+Of the servers that stopped answering, \NLostUnchanged{} were probed at the same declared
+version with the same launch command, and \NSDKTwoBroke{} fail with a signature of the
+official Python SDK's 2.0 release in their own output. That release appeared on
+\SDKTwoDate{}, nine days after our snapshot, and \NSDKTwoRange{} of those servers declare
+the dependency as a floor or a range, so the same command resolved 1.x in July and 2.x
+in September. The effect is confined to one ecosystem (\NpmLostRate{} of npm servers
+lost, against \PypiLostRate{} on PyPI), and it is reversible: \NPinRestored{} of
+\NPinTested{} affected servers re-launched with the SDK constrained below 2.0 completed
+a handshake. In all, \PySDKTwoCI{} of the Python-SDK servers that worked in July fail
+with the release's signature, and none of their authors changed anything. An
+independent practitioner sample of 175 PyPI servers found at least 62 (35.4\%) broken
+by the same release~\cite{pysdk3309}.

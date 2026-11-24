@@ -81,3 +81,12 @@ tools/numbers.txt
 
 # Submission bundles are built by tools/make_submission.py, not tracked.
 dist/
+# Scientific Reports build: same rule, the PDFs are tracked.
+paper/srep/*.aux
+paper/srep/*.log
+paper/srep/*.out
+paper/srep/*.bbl
+paper/srep/*.blg
+paper/srep/*.fls
+paper/srep/*.fdb_latexmk
+paper/srep/*.spl

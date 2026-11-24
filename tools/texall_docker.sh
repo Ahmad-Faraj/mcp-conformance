@@ -27,6 +27,19 @@ build() {
 build /w/paper/sncs
 build /w/paper/emse
 build /w/paper
+
+# Scientific Reports: main and supplementary cross-reference each other (xr-hyper),
+# so they are compiled in turn until both resolve.
+cd /w/paper/srep && rm -f main.aux supplementary.aux *.bbl *.blg *.log *.out
+for doc in main supplementary; do pdflatex -interaction=nonstopmode $doc.tex >/dev/null 2>&1; bibtex $doc >/dev/null 2>&1; done
+for pass in 1 2; do for doc in main supplementary; do pdflatex -interaction=nonstopmode $doc.tex >/dev/null 2>&1; done; done
+for doc in main supplementary; do
+  echo "== /w/paper/srep/$doc: $(pdfinfo $doc.pdf 2>/dev/null | grep Pages)"
+  echo "   errors: $(grep -c '^! ' $doc.log)  undefined: $(grep -c -E '(Reference|Citation) .* undefined' $doc.log)"
+  grep -n '^! ' $doc.log | head -3
+  grep -E '(Reference|Citation) .* undefined' $doc.log | head -5
+  echo "   '??' count: $(pdftotext $doc.pdf - | grep -c '??')"
+done
 cd /w && python3 tools/make_single_tex.py --build sncs --out /tmp/sncs-single | tail -2 \
   && rm -rf /w/dist/sncs-single && mkdir -p /w/dist && cp -r /tmp/sncs-single /w/dist/
 chown -R "$(stat -c %u:%g /w/README.md)" /w/paper /w/dist

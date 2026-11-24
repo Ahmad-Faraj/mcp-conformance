@@ -1,0 +1,49 @@
+% Scientific Reports Introduction: background and related work, condensed for a broad
+% readership.
+\label{sec:intro}
+Large language model agents act through external tools, and the Model Context
+Protocol (MCP) is the dominant standard for connecting them. A tool provider publishes
+an MCP \emph{server}; an agent's host launches it and exchanges JSON-RPC messages with
+it, first a handshake, then calls that list and invoke tools. Most servers are built on
+a software development kit (SDK) that implements the protocol for them. The official
+registry, where clients find servers, contained \Nframe{} unique servers at our
+snapshot of 19 July 2026 and more than 69,000 active entries by 23 November 2026, by
+our count of its public API.
+
+What happens when an agent sends a server something unexpected matters because the
+agent acts on the reply. An agent that receives a visible error can correct itself;
+one that receives a plausible but wrong answer usually cannot. In fault-injection
+experiments, agents treated a failure as a problem in 91.3\% of trials when the tool
+returned an explicit error and in 58.8\% when it returned a plausible wrong
+value~\cite{loudquiet}. The protocol defines two error channels, a JSON-RPC protocol
+error and a tool result flagged \texttt{isError}, and its specification has been moving
+error cases from the first to the second~\cite{sep1303,sep2145}.
+
+Research on the MCP ecosystem has so far mostly studied servers without running them,
+through source code, metadata and registry listings~\cite{mcpfirstglance,mcplandscape,
+mcpcrawler,mcpgithubdataset,mcpacific,mcpsilentdrift}. Studies that do run servers look
+for vulnerabilities~\cite{mcpzoo,mcpfsd,viper,exposedbydesign,tofu} or stop once the
+server answers the handshake~\cite{randomdraw2026,mcpverified}. Work on the SDKs finds
+conformance gaps in the libraries themselves~\cite{mcpguard,clausecompliance,
+mcpframeworkbugs}, and the official conformance suite targets SDK authors rather than
+deployed servers. A small audit of ten remote servers is the only other observation of
+which error channel deployed servers use~\cite{mehanactionability}. How the servers
+that clients actually install answer the error cases the protocol defines has not been
+measured at population scale.
+
+We ran that measurement. Starting from the official registry, we census every
+self-contained, locally-installable server, launch each in an isolated sandbox, and send
+it an unknown tool name, an argument of the wrong type and a malformed protocol frame.
+Only \HandshakeRateCorr{} of these servers start and complete the handshake. Of those
+that respond, \ErrAsResultRateCl{} report the unknown tool as an ordinary tool result,
+\SilentExecRateCl{} run a tool on input their own schema rejects and return a normal
+answer, and both behaviors concentrate in a few SDKs, whose defaults reproduce them. A
+re-run sixty-nine days later caught one SDK release stopping \PySDKTwoRate{} of the
+Python-SDK servers that had worked, which pinning the SDK reversed.
+
+The study makes three contributions: the largest unrepaired, single-registry execution
+census of MCP servers aimed at conformance, and the first population-scale measurement
+of how deployed stdio servers answer the protocol's error cases; a root-cause account
+that attributes each server's behavior to its SDK; and a dated natural experiment in
+how one upstream release reaches deployed servers through dependency ranges. The
+harness and the disclosure-filtered dataset are released.

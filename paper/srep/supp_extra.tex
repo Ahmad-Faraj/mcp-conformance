@@ -1,0 +1,34 @@
+% Scientific Reports Supplementary Information, section S1: the shared Results'
+% comparison of startup rates with other measurements, verbatim, and the startup table.
+\section{Startup rates in other measurements}\label{supp:startup}
+The main text reports \HandshakeRateCorr{} of graded servers completing the handshake.
+A concurrent random draw of 400 npm
+servers reports a 48.8\% handshake rate~\cite{randomdraw2026}, against \NpmRate{} for
+the npm servers in our census. That study argues that curated frames select for
+servers that work, and reports 66.7\% for a hand-curated frame under its own
+instrument, which is close to our figure. Our frame is not curated: it is every
+eligible server in the snapshot, with no popularity filter and no repair of a server
+that fails to start. Part of the gap, about eight of its seventeen points, comes from
+the frames' different denominators. Their frame keeps servers that need credentials, and 13.3\% of their draw
+stopped there. Ours excludes, by construction, any server that declares a required
+setting without a default (Section~\ref{sec:frame}). Removing credential-gated and
+unavailable packages from their count gives 195 of 345, or 56.5\%. The rest of the
+difference has candidate causes that one comparison cannot separate. They probe each draw exactly once through \texttt{npx}, with no retry; our harness also
+probes each server once, retrying only when the container engine itself failed, so
+retries do not separate the two. Their snapshot (22 August 2026, 24,135 servers) is five weeks later than ours
+(\Nframe{}), in a registry that grew from 3,510 to 18,966 servers in 88.6
+days~\cite{registrydrift}. Snapshot age explains little for npm, though: of the npm
+servers that answered in July, our September re-run lost only \NpmLostRate{}
+(Section~\ref{sec:rerun-top}). What remains is the composition of the servers
+published after our snapshot and the difference between their single \texttt{npx}
+attempt and our containerized launch. A weekly practitioner probe of the same registry, which handshakes 300 npm and 150
+PyPI entries and lists their tools, reports 73\% working on npm and 49\% on PyPI in its
+run of 19 October 2026~\cite{mcpverified}. Its npm figure is the same order as ours
+(\NpmRateCorr{} in July, \SeptNpmRateSameCmd{} in September under the July launcher).
+Its PyPI run postdates the Python SDK 2.0 release, and our own PyPI cohort fell from
+\PypiRateCorr{} in July to \SeptPypiRateSameCmd{} in September; its sampling method
+is not stated, and its sample may include servers published or updated after the
+release. Measured three independent ways,
+roughly a quarter to a half of the servers in these frames do not start.
+
+\input{tables/startup}
