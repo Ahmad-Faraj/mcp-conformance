@@ -36,8 +36,8 @@ handshake.  Among servers that do respond,
 tool-execution error (\texttt{isError: true}) instead of the JSON-RPC protocol error
 the specification illustrates. We trace this divergence to the default
 behavior of the official SDKs, which is inherited by the servers built on
-them. An open proposal would reclassify unknown-tool failures to match what those SDK
-releases already do~\cite{sep2145}, and our census measures how much of the ecosystem already
+them. A proposal to reclassify unknown-tool failures to match what those SDK releases
+already do was closed as dormant in November 2026 without a decision~\cite{sep2145}, and our census measures how much of the ecosystem already
 behaves that way. Separately, \SilentExecRateCl{} of responding servers run a tool on input that
 violates the schema they publish, and return a well-formed result. Asked for the
 top stories on Hacker News with a limit of \texttt{"not-a-number"}, one returned an

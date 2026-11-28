@@ -47,7 +47,9 @@ repositories~\cite{viper}. A security-invariants benchmark relies mostly on fixt
 and scripted workloads, and adds a bounded run against two unmodified third-party
 servers~\cite{securityinvariants}. Malicious-server detection, authentication studies
 and dynamic assessment of internet-facing endpoints all keep to security
-questions~\cite{maliciousmcp,remoteauth,exposedbydesign}. MCP-FSD screens 21,097
+questions~\cite{maliciousmcp,remoteauth,exposedbydesign}, as does a measurement that
+queries ad-serving servers and finds ads on 0.57\% of 101,363 open MCP endpoints and
+0.04\% of 122,656 local MCP packages~\cite{adsforagents}. MCP-FSD screens 21,097
 servers from nine registries for filesystem access beyond each tool's declared
 contract and confirms 150 vulnerable instances by paired dynamic execution~\cite{mcpfsd}. ToFu
 fuzzes 3,405 tools on 273 servers with security checks derived from their metadata and
@@ -90,9 +92,9 @@ The categorization this paper measures is under active revision through
 Specification Enhancement Proposals (SEPs). SEP-1303, accepted
 and reflected in the current specification, moved tool input validation errors out of
 protocol errors and into tool execution errors, reasoning that a language model can
-self-correct only from an error that reaches its context~\cite{sep1303}. SEP-2145,
-open and in review as of 23 November 2026, extends the same treatment to tool resolution failures
-including unknown tools. Its pull request describes the change as aligning the
+self-correct only from an error that reaches its context~\cite{sep1303}. SEP-2145 proposed the same treatment for tool resolution failures, including unknown
+tools; on 27 November 2026 a maintainer closed it as dormant, without a decision, and
+suggested resuming the work in a working group. Its pull request describes the change as aligning the
 specification with existing Python and TypeScript SDK behavior; the proposal itself
 notes that the TypeScript SDK's main branch moved to protocol errors in March 2026 and
 would have to revert that change, so the alignment is with the Python SDK and with
