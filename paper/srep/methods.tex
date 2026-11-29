@@ -1,0 +1,132 @@
+% Methods for the Scientific Reports build: a condensed version of the shared method,
+% ethics and threats sections, kept short so the article stays near the journal's
+% suggested length. The full text of those sections is in the Supplementary Methods
+% (supp_methods.tex). Numbers are generated macros.
+
+We measure the MCP server ecosystem by executing it: every eligible server is installed
+and launched in its own disposable container and driven through a conformance probe
+(Supplementary Fig.~\ref{fig:pipeline}). The harness and the released dataset make every
+number reproducible. The Supplementary Methods give the full procedure.
+
+\subsection{Sampling frame}\label{sec:frame}
+We crawled the official MCP registry (\texttt{registry.modelcontextprotocol.io})
+through its public API on 19 July 2026 and kept the latest version of each server,
+\Nframe{} unique servers. The study population is every server that is (i) locally
+installable, (ii) uses the \texttt{stdio} transport, (iii) is distributed on npm or
+PyPI, and (iv) is self-contained, declaring no required environment variable or
+argument without a default. Criterion (iv) keeps to servers a client can launch without
+secrets, which limits what mass execution can do to third-party systems. Applied in
+order, the criteria remove \NFunnelInactive{} inactive entries, \NFunnelRemote{} that
+declare no package, \NFunnelNoStdio{} on another transport, \NFunnelOtherReg{} published
+outside npm and PyPI, \NFunnelEnv{} that require an environment variable and
+\NFunnelArg{} that require a launch argument, leaving \NFunnelEligible{}. We launched all
+of them, so the measurement is a census of the eligible population. A second
+implementation of the filter, sharing no code with the harness, reaches the same decision
+on every registry entry.
+
+\subsection{Conformance harness}\label{sec:harness}
+The harness, \texttt{mcpprobe}, is a hand-written JSON-RPC client that speaks
+line-delimited messages over the server's stdio. It uses no official SDK client, so that
+no SDK-side correction or validation hides the server's raw behavior. It offers protocol
+version \texttt{2025-06-18} and records the version each server negotiates; \NVerOffered{}
+of \Nresponders{} responders answered with the offered version. The checks encode
+requirements that every negotiated revision states, and where a revision moved an error
+case between the two channels~\cite{sep1303}, either channel is accepted, so no verdict
+depends on the negotiated version. Each server is driven through eight checks:
+\textsf{server-initialize} (the handshake), \textsf{ping}, \textsf{tools-list} and
+\textsf{tools-schema-valid} (every declared \texttt{inputSchema} is a valid JSON Schema),
+\textsf{tools-call-unknown} (a call to a tool that does not exist),
+\textsf{tools-call-invalid-args} (a call carrying a value of the wrong type for a
+declared property), \textsf{malformed-json} (after a syntactically invalid frame, a
+following \texttt{ping} must still succeed) and \textsf{stdout-purity} (only protocol
+messages on stdout).
+
+The specification lists an unknown tool under protocol errors and illustrates it with a
+\texttt{-32602} example, but attaches no RFC-2119 keyword. We therefore record a server
+that answers with an \texttt{isError} tool result in its own category,
+\textsf{error-as-result}, and never score it as a failure. The category came from
+calibration: the official reference servers answer this way. For the invalid-argument
+check, a protocol error or an \texttt{isError} result both count as rejection, and only a
+plain success, where the tool ran on ill-typed input, is flagged.
+
+\subsection{Sandbox and execution}\label{sec:method-env}
+Each server ran in a fresh container (\texttt{node:22-slim} for npm, an
+\texttt{astral-sh/uv} image for PyPI) with a 768\,MB memory cap, one CPU, at most 256
+processes, all Linux capabilities dropped, \texttt{no-new-privileges} and no host
+mounts. Install and probe ran together in one ephemeral container with the network
+available, on a disposable cloud instance with no credentials attached. Each server was
+probed once, and a server was retried only when the container engine itself failed.
+\NKilled{} probes (\NKilledPct{}) were killed with exit code 137 by the memory cap or a
+disk-space guard and are graded like any other run. Another \NHarnessError{}
+(\NHarnessErrorPct{}) aborted on a harness-side error and left no verdict; they are
+excluded from every denominator because they measure our instrument. Servers that never complete a
+handshake are classified by cause from their exit code and standard error. The harness
+also supports a network-isolated probe phase, which we recommend for replications.
+
+\subsection{Re-run procedure}\label{sec:rerunmethod}
+The frame is fixed at the July snapshot, so a re-run probes the same servers at the same
+declared versions, while each launch installs whatever the dependency ranges admit on the
+day. We re-ran the complete frame on \SeptDate{}, sixty-nine days later. Two things
+changed in the instrument: the \NSeptEntrypoint{} PyPI servers whose console script is
+not named after the package were launched with the entry point resolved from package
+metadata, and the harness fixed defects the July run exposed: it parses union-typed schema
+properties, grades a timed-out invalid-argument call as no reply rather than as a failure,
+fills only declared-required properties around the poisoned one, and logs frames whole.
+The unknown-tool and malformed-frame checks ran unchanged in both runs; the type
+comparison spans these changes. A
+lost server is attributed to the SDK release only when it was probed at the same declared
+version with the same launch command and its own output carries the release's signature.
+
+\subsection{Statistical analysis}\label{sec:stats}
+Rates are reported with 95\% intervals. Census-wide rates use a bootstrap that
+resamples publishers rather than servers (2,000 draws, fixed seed), because servers from
+one publisher often share a template and behave alike, so a binomial interval would be
+too narrow. Rates on sub-populations (the entry-point re-probe, the Python-SDK servers
+in the re-run, and the per-check and per-family tables) use Wilson score intervals.
+Differences between the two package registries are differences of bootstrap rates
+computed from the same resampled publishers. Agreement between the human rater and the
+classifier is Cohen's \(\kappa\). All comparisons are descriptive; apart from one chance
+calculation in Supplementary Section~\ref{app:go}, we report no significance tests.
+
+\subsection{Ethics and responsible disclosure}\label{sec:ethics}
+Every server ran isolated during both installation and probing, and no server that
+declares a need for credentials was executed. Supplementary Section~\ref{app:sideeffects}
+reports the side effects of the networked runs that we observed. We reported
+\NMalformedReported{} of the \NMalformedDies{} servers that stop serving after a
+malformed frame to their maintainers through their issue trackers; the other
+\NMalformedUnreachable{} list no repository we could reach. As of 29 November 2026,
+\NMalformedFixed{} of those reports are closed as resolved, among them fixes merged into
+the MCP servers of GoReleaser~\cite{goreleaserfix} and StackQL~\cite{stackqlfix}, and
+\NMalformedReleased{} of the projects have released since. One maintainer corrected our
+severity assessment, and the paper follows that correction
+(Supplementary Section~\ref{app:severity}). We reported the input-validation gap in the
+TypeScript SDK's low-level \texttt{Server} API to the SDK maintainers rather than to each
+of the \NSilentNotices{} servers, because our analysis attributes it to the library. The
+released dataset replaces the identities of all \NWithheld{} servers with a
+security-relevant finding by stable pseudonyms.
+
+\subsection{Use of generative AI}\label{sec:genai}
+Claude (Anthropic) wrote most of the measurement harness, the analysis scripts and the
+test suite under \theauthor{}'s direction, assisted the literature search, and drafted
+and revised parts of the text alongside the parts \theauthor{} wrote. The study design,
+the interpretation of the results and every claim are \theauthor{}'s, who reviewed and
+approved all code and text; every reported number is produced by the released scripts.
+A language model's labels for the rating items were shown to the rater only in a
+discarded training pass (Supplementary Section~\ref{app:classifier}).
+
+\subsection{Threats to validity}\label{sec:threats}
+Three limits matter most; the Supplementary Methods discuss each in full. First, the
+network was available during the probe, so an \texttt{isError} produced by an unrelated
+network failure would be counted as argument checking; this affects only the
+invalid-argument check, which a network-isolated replication would tighten. Second, for
+\NSilentIntPoison{} of the \NSilentExec{} silent executions the wrong-typed value is the
+integer 12345 where a string is declared, and a runtime that converts it may still answer
+correctly; what the check establishes is that a call the server's own schema rejects was
+neither refused nor flagged. Third, the population is self-contained, locally installable
+stdio servers on npm and PyPI. Remote-only and credentialed servers, including the
+\NFunnelRemote{} entries that declare no package, are untested, and one small audit
+suggests remote servers answer unknown tools differently~\cite{mehanactionability}.
+
+\subsection{Code availability}
+The conformance harness, the analysis pipeline and the test suite are available at
+\ArtifactURL{}; the code that produced the census is tagged \texttt{census-v1}.

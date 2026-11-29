@@ -126,10 +126,13 @@ def main():
     (out / "main.tex").write_text(tex, encoding="utf-8")
 
     for f in FIGURES.glob("*.pdf"):
-        shutil.copy2(f, out / f.name)
+        if BS + "includegraphics" in tex and "{" + f.name + "}" in tex:
+            shutil.copy2(f, out / f.name)  # only the figures this build uses
     shutil.copy2(PAPER / "refs.bib", out / "refs.bib")
-    for name in ("sn-jnl.cls", "sn-basic.bst"):
-        shutil.copy2(BUILD / name, out / name)
+    shutil.copy2(BUILD / "sn-jnl.cls", out / "sn-jnl.cls")
+    for bst in BUILD.glob("sn-*.bst"):
+        if "sn-" + bst.stem[3:] in tex.split("]{sn-jnl}")[0]:
+            shutil.copy2(bst, out / bst.name)  # the style the class option selects
     for cmd in (["pdflatex", "-interaction=nonstopmode", "main.tex"],
                 ["bibtex", "main"],
                 ["pdflatex", "-interaction=nonstopmode", "main.tex"],

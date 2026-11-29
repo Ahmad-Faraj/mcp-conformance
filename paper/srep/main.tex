@@ -1,4 +1,4 @@
-\documentclass[pdflatex,sn-basic,lineno]{sn-jnl}
+\documentclass[pdflatex,sn-nature,lineno]{sn-jnl}
 
 % ---------------------------------------------------------------------------
 % Scientific Reports build (Nature Portfolio), prepared in case the STDF/EKB
@@ -8,9 +8,13 @@
 % of at most 200 words, a main text of about 4,500 words (Introduction, Results,
 % Discussion; Methods do not count), at most 8 display items, and supplementary
 % material in a separate file. The Introduction, Results and Discussion are
-% condensed versions in this folder; Methods reuse the shared method, ethics and
-% threats sections. supplementary.tex holds the startup comparison, the startup
-% table and the shared appendix, cross-referenced with xr-hyper.
+% condensed versions in this folder, and so are the Methods (methods.tex), kept short
+% for the journal's suggested length of about 11 typeset pages. supplementary.tex holds
+% the startup comparison, the startup table, the shared appendix and the full Methods
+% (supp_methods.tex), cross-referenced with xr-hyper. References use the Nature
+% Portfolio style (sn-nature.bst, from the Springer Nature template, December 2024),
+% with two local fixes marked in the file: journal articles print their DOI, and
+% proceedings print their booktitle.
 %
 % Build order: main, supplementary, then both again (see tools/texall_docker.sh).
 % Numeric macros are AUTO-GENERATED -- never hand-edit them; edit the analysis.
@@ -79,18 +83,7 @@ restored all \NPinRestored{} we tested. We release the harness and the dataset.}
 \input{discussion}
 
 \section{Methods}\label{sec:method}
-\input{../sections/method}
-\input{methods_extra}
-
-\subsection{Ethics and responsible disclosure}\label{sec:ethics}
-\input{../sections/ethics}
-
-\subsection{Threats to validity}
-\input{../sections/threats}
-
-\subsection{Code availability}
-The conformance harness, the analysis pipeline and the test suite are available at
-\ArtifactURL{}; the code that produced the census is tagged \texttt{census-v1}.
+\input{methods}
 
 \backmatter
 
