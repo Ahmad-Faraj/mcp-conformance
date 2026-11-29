@@ -101,9 +101,7 @@ and the decision to end the session on a decode error all sit inside the SDK. Th
 report the behavior unchanged from v1.4.1 to v1.7.0, and they ran the same input
 against the other widely used Go library, \texttt{mark3labs/mcp-go}, which answers a
 malformed frame with a \texttt{-32700} parse error and keeps serving. On identical
-input the verdict is decided by which library the server links. They have filed an
-upstream fix~\cite{gosdkpr1210}, open at the time of writing, which would resolve it
-for every server built on that transport.
+input the verdict is decided by which library the server links. They reported the defect to the official Go SDK, whose issue tracker records it as surfaced by this study~\cite{gosdkissue1209}; another developer has since confirmed it on v1.8.0-pre.2. They have also filed an upstream fix~\cite{gosdkpr1210}, open at the time of writing, which would resolve it for every server built on that transport.
 
 Their conclusion is that a per-server dataset that does not separate these is
 measuring the SDK rather than the server, and on this check we accept it. Like the
