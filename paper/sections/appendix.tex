@@ -19,7 +19,7 @@ are released with the harness.
 A maintainer's report gave us a way to test that claim on a library we never sampled
 as a family. Their server failed our malformed-frame check and contains no framing
 code at all: it is built on the official Go SDK, whose stdio transport ends the
-session on a decode error (Section~\ref{sec:threats}). Our attribution had recorded it
+session on a decode error (Section~\ref{app:severity}). Our attribution had recorded it
 as having no known SDK, because a Go binary published through npm declares no MCP
 dependency. Reading each residual server's repository language finds
 \NGoResidual{} such Go servers among the responders.
@@ -85,7 +85,7 @@ labels, is not part of this result: it was taken at speed and the tool revealed 
 those items were no longer blind. The sample
 reported here is drawn from responses that rater had not seen.
 
-\subsection{Severity of the malformed-frame finding, and a limitation it exposed}
+\subsection{Severity of the malformed-frame finding, and a limitation it exposed}\label{app:severity}
 We initially characterized failure to recover from a malformed frame as a
 denial-of-service primitive. A maintainer who reproduced the finding independently
 argued that this overstates it, and the argument holds. Under the stdio transport
