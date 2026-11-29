@@ -8,6 +8,9 @@ Protocol Registry"*.
 
 - Preprint: https://doi.org/10.5281/zenodo.22996025
 - Code and data archive: https://doi.org/10.5281/zenodo.22981443
+- Status: submitted to *Scientific Reports* on 29 November 2026 as "An execution census
+  of 6,106 Model Context Protocol servers finds their error handling largely set by
+  software development kits" (build: `paper/srep`).
 
 Where the official `modelcontextprotocol/conformance` suite tests the handful of
 official SDKs in CI, `mcpprobe` extends the same categories of scenarios to
