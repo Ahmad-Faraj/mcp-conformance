@@ -71,7 +71,7 @@ def inline(text: str, depth: int = 0) -> str:
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--build", default="emse", choices=["emse", "sncs"])
+    ap.add_argument("--build", default="emse", choices=["emse", "sncs", "srep"])
     ap.add_argument("--out")
     args = ap.parse_args()
     global BUILD
@@ -105,6 +105,24 @@ def main():
     if INPUT.search("\n".join(l for l in tex.split("\n") if not l.lstrip().startswith("%"))):
         print("an \\input survived inlining")
         return 1
+    # Scientific Reports: main cross-references the Supplementary Information
+    # through xr-hyper, which reads supplementary.aux. The submission system
+    # discards .aux files before compiling, so write the labels into the preamble
+    # instead. The anchors are emptied: they name targets in the other PDF.
+    aux = BUILD / "supplementary.aux"
+    if aux.exists() and BS + "externaldocument{supplementary}" in tex:
+        labels = []
+        for line in aux.read_text(encoding="utf-8").splitlines():
+            m = re.match(r"\\newlabel\{([^}]+)\}\{\{([^}]*)\}\{([^}]*)\}\{(.*)\}\{[^}]*\}\{\}\}$", line)
+            if m:
+                labels.append(BS + "newlabel{%s}{{%s}{%s}{%s}{}{}}" % m.groups())
+        if not labels:
+            print("no labels read from supplementary.aux")
+            return 1
+        block = ("% Labels of the Supplementary Information (from supplementary.aux).\n"
+                 + "\n".join(labels))
+        tex = tex.replace(BS + "usepackage{xr-hyper}\n", "")
+        tex = tex.replace(BS + "externaldocument{supplementary}", block)
     (out / "main.tex").write_text(tex, encoding="utf-8")
 
     for f in FIGURES.glob("*.pdf"):
@@ -112,7 +130,6 @@ def main():
     shutil.copy2(PAPER / "refs.bib", out / "refs.bib")
     for name in ("sn-jnl.cls", "sn-basic.bst"):
         shutil.copy2(BUILD / name, out / name)
-
     for cmd in (["pdflatex", "-interaction=nonstopmode", "main.tex"],
                 ["bibtex", "main"],
                 ["pdflatex", "-interaction=nonstopmode", "main.tex"],
